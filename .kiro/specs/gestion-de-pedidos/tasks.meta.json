@@ -1,0 +1,472 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Configurar el entorno de pruebas": [
+      {
+        "executionId": "37b9629a-ef7c-47b4-8e50-838f8f05552a",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794083872146
+      },
+      {
+        "executionId": "37b9629a-ef7c-47b4-8e50-838f8f05552a",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794084717427
+      }
+    ],
+    "2.1 Crear `supabase/migrations/001_initial_schema.sql`": [
+      {
+        "executionId": "4814e001-d0a2-4017-afcb-ff86761416a3",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794161939159
+      },
+      {
+        "executionId": "4814e001-d0a2-4017-afcb-ff86761416a3",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794162257533
+      }
+    ],
+    "2.2 Crear `supabase/migrations/002_crear_pedido.sql`": [
+      {
+        "executionId": "92e6077c-529d-4504-83c3-b3883855d84d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794271300186
+      }
+    ],
+    "3.1 Crear `.env.example` en la raíz del proyecto": [
+      {
+        "executionId": "45f4bd82-4689-4e82-9ce5-bc618294cf2e",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794274159849
+      },
+      {
+        "executionId": "45f4bd82-4689-4e82-9ce5-bc618294cf2e",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794274602227
+      }
+    ],
+    "3.2 Crear `src/services/supabaseClient.js`": [
+      {
+        "executionId": "45f4bd82-4689-4e82-9ce5-bc618294cf2e",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794274606448
+      },
+      {
+        "executionId": "45f4bd82-4689-4e82-9ce5-bc618294cf2e",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794274610423
+      }
+    ],
+    "3. Crear el cliente Supabase y variables de entorno": [
+      {
+        "executionId": "45f4bd82-4689-4e82-9ce5-bc618294cf2e",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794274610503
+      }
+    ],
+    "5.1 Crear `src/contexts/AuthContext.jsx`": [
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421512069
+      },
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421979403
+      }
+    ],
+    "5.2 Crear `src/hooks/useAuth.js`": [
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421980174
+      },
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421981107
+      }
+    ],
+    "5.3 Crear `src/components/auth/LoginPage.jsx`": [
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421982229
+      },
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421983420
+      }
+    ],
+    "5. Implementar autenticación: `AuthContext`, `useAuth` y `LoginPage`": [
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421983589
+      }
+    ],
+    "5.4 Escribir pruebas de ejemplo para `AuthContext` y `LoginPage`": [
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421984200
+      },
+      {
+        "executionId": "5a953913-a008-42ab-a259-e3d8dce0f5e2",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794421985252
+      }
+    ],
+    "4.3 Escribir prueba de propiedad: round-trip de serialización desde PostgreSQL": [
+      {
+        "executionId": "c7601f22-157e-41c1-826f-e30d9cf76d1b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794425267319
+      },
+      {
+        "executionId": "c7601f22-157e-41c1-826f-e30d9cf76d1b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794425272422
+      }
+    ],
+    "13.1 Modificar `src/App.jsx` para envolver la app en `AuthProvider` y enrutar condicionalmente": [
+      {
+        "executionId": "6a673705-3db5-4f1e-a731-5bc3c633759f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794425889643
+      },
+      {
+        "executionId": "6a673705-3db5-4f1e-a731-5bc3c633759f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794425895017
+      }
+    ],
+    "13. Integrar el módulo en `App.jsx`": [
+      {
+        "executionId": "6a673705-3db5-4f1e-a731-5bc3c633759f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794425895359
+      }
+    ],
+    "7.1 Crear `src/components/pedidos/campos/CampoTexto.jsx`": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444167250
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444167835
+      },
+      {
+        "executionId": "64285836-0c7a-402b-9b6d-69804a67bf7d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444596984
+      }
+    ],
+    "7.2 Crear `src/components/pedidos/campos/CampoSelector.jsx`": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444167625
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444168067
+      },
+      {
+        "executionId": "64285836-0c7a-402b-9b6d-69804a67bf7d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444603301
+      },
+      {
+        "executionId": "9f8d3a43-5aa8-4a94-9eec-83eb0381c4af",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794520188461
+      },
+      {
+        "executionId": "9f8d3a43-5aa8-4a94-9eec-83eb0381c4af",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794520193347
+      }
+    ],
+    "7.3 Crear `src/components/pedidos/campos/CampoTextarea.jsx`": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444168313
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444168691
+      }
+    ],
+    "8.2 Implementar lógica de validación en `PedidoFormPanel`": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444169944
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444170810
+      }
+    ],
+    "8.6 Escribir prueba de propiedad: rechazo de importes inválidos": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444172376
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444173172
+      }
+    ],
+    "8.7 Escribir prueba de propiedad: datos inválidos nunca se persisten": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444174315
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444175709
+      }
+    ],
+    "6.3 Implementar `crearPedido` en `usePedidos`": [
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444176907
+      },
+      {
+        "executionId": "6808a40e-efbd-42b7-820d-8b0be41997b4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444177273
+      }
+    ],
+    "7. Implementar componentes genéricos de campo": [
+      {
+        "executionId": "64285836-0c7a-402b-9b6d-69804a67bf7d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794444603587
+      }
+    ],
+    "2.4 Crear `supabase/migrations/003_editar_pedido.sql`": [
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798115318
+      },
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798119748
+      }
+    ],
+    "8.1 Crear `src/components/pedidos/PedidoFormPanel.jsx` — estructura y campos": [
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798125926
+      },
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798131036
+      }
+    ],
+    "8. Implementar `PedidoFormPanel`": [
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798131144
+      }
+    ],
+    "8.3 Escribir pruebas de ejemplo para `PedidoFormPanel`": [
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798137581
+      },
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798141836
+      }
+    ],
+    "8.8 Escribir prueba de propiedad: carga del formulario en modo edición": [
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798146157
+      },
+      {
+        "executionId": "f732232e-e01e-44a3-aed2-5f7f5a9f6003",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794798151341
+      }
+    ],
+    "2.5 Crear `supabase/migrations/005_marcar_preparado.sql`": [
+      {
+        "executionId": "5be953cc-2b7d-4916-813d-e083bbb260db",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794799084433
+      },
+      {
+        "executionId": "e11b1227-c920-4fa9-bedc-0c261d3c5d4d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794803070709
+      }
+    ],
+    "4.2 Escribir pruebas de ejemplo para `pedidosService`": [
+      {
+        "executionId": "e11b1227-c920-4fa9-bedc-0c261d3c5d4d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794803561558
+      },
+      {
+        "executionId": "e11b1227-c920-4fa9-bedc-0c261d3c5d4d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794803566179
+      }
+    ],
+    "6.4 Implementar `editarPedido` y `marcarPreparado` en `usePedidos`": [
+      {
+        "executionId": "3c5d7313-3713-4a58-be61-83c76b48aa1f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794804409279
+      },
+      {
+        "executionId": "3c5d7313-3713-4a58-be61-83c76b48aa1f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794804412329
+      }
+    ],
+    "12.3 Escribir prueba de propiedad: transición de estado pendiente → preparado": [
+      {
+        "executionId": "da6c4256-ae94-495d-bafb-4ccc6841621a",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794804601873
+      },
+      {
+        "executionId": "da6c4256-ae94-495d-bafb-4ccc6841621a",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794804633306
+      }
+    ],
+    "10.1 Crear `src/components/pedidos/PedidoRow.jsx`": [
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859217681
+      },
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859222102
+      }
+    ],
+    "10.2 Crear `src/components/pedidos/PedidosTable.jsx`": [
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859227511
+      },
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859231815
+      }
+    ],
+    "10. Implementar componentes de lista": [
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859232016
+      }
+    ],
+    "10.3 Escribir pruebas de ejemplo para `PedidoRow` y `PedidosTable`": [
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859240444
+      },
+      {
+        "executionId": "589000d1-7fea-43a1-9003-dfcddf3d82d0",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1794859245708
+      }
+    ],
+    "6.2 Implementar lógica de filtrado y derivación en `usePedidos`": [
+      {
+        "executionId": "f8044d76-b96b-4add-9f50-47ac7efaf68d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795189321122
+      },
+      {
+        "executionId": "f8044d76-b96b-4add-9f50-47ac7efaf68d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795189327386
+      }
+    ],
+    "6.8 Escribir prueba de propiedad: filtrado combinado acumulativo": [
+      {
+        "executionId": "f8044d76-b96b-4add-9f50-47ac7efaf68d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795189333390
+      },
+      {
+        "executionId": "f8044d76-b96b-4add-9f50-47ac7efaf68d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795189338889
+      }
+    ],
+    "11.1 Crear `src/components/pedidos/PedidosToolbar.jsx`": [
+      {
+        "executionId": "1ac88046-279d-42ef-9704-b9870c716e45",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795449014268
+      },
+      {
+        "executionId": "1ac88046-279d-42ef-9704-b9870c716e45",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795449021172
+      }
+    ],
+    "11. Implementar `PedidosToolbar`": [
+      {
+        "executionId": "1ac88046-279d-42ef-9704-b9870c716e45",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795449021427
+      }
+    ],
+    "2.3 Crear `supabase/migrations/004_realtime.sql`": [
+      {
+        "executionId": "e9544939-c094-40e4-9b62-903ccafacdd9",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795489224525
+      },
+      {
+        "executionId": "e9544939-c094-40e4-9b62-903ccafacdd9",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795489229259
+      }
+    ],
+    "2. Escribir migraciones SQL": [
+      {
+        "executionId": "e9544939-c094-40e4-9b62-903ccafacdd9",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795489229399
+      }
+    ]
+  }
+}

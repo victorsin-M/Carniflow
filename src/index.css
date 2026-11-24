@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Paleta de CarniFlow (design.md) */
+@theme {
+  --color-carni-rojo: #a82d32;
+  --color-carni-rojo-oscuro: #8c2529;
+  --color-carni-crema: #f7f3ed;
+  --color-carni-carbon: #242424;
+  --color-carni-verde: #39775a;
+}
+
+body {
+  background-color: var(--color-carni-crema);
+  color: var(--color-carni-carbon);
+}
