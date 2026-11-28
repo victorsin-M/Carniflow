@@ -284,7 +284,18 @@ Página raíz del módulo. Sólo se monta cuando `sesionActiva === true`. `Pedid
   - Si no interviene la zona, se mantienen los avisos aprobados de estado y búsqueda.
 - El anuncio de resultados también se dispara al cambiar la zona.
 
-**Pendiente:** indicador de desconexión Realtime.
+**Realtime en la página (12.1, implementado; aprobado por la usuaria tras las pruebas manuales):**
+
+- `EstadoConexion` (ver "Indicador visual de desconexión"), anuncio de pedidos remotos, foco, confirmaciones y panel de edición ante cambios remotos, y `crearPedido` con la sesión cambiada. Pruebas: `PedidosPage.realtime.test.jsx` (30).
+- **Anuncio de pedidos remotos (decisión E):** región `<p aria-live="polite" aria-atomic="true" data-anuncio-pedidos-remotos class="sr-only">`, siempre montada, sin `role` y distinta de la de resultados de búsqueda (`data-anuncio-resultados`) y de los mensajes `role="status"` de confirmación. Cuando `pedidosRemotosNuevos` no está vacía, una pausa de `PAUSA_ANUNCIO_REMOTOS_MS` (500 ms, reiniciada con cada llegada) agrupa lo que llega casi a la vez; luego la página compone un solo texto con `textoAnuncioPedidosRemotos(pedidos, anunciosOmitidos)` y llama a `descartarAnunciosHasta(secuencia mayor)`. Textos: "Nuevo pedido #0012 de Ana." (uno), "3 pedidos nuevos: #0012, #0013 y #0014." (dos o tres, ordenados por folio) y "N pedidos nuevos." (más de tres, o cuando hubo omitidos). El hook ya excluye pedidos propios, la carga inicial, las resincronizaciones y los repetidos; la página no reintroduce nada porque descarta lo anunciado y no guarda una copia de la cola. La región se vacía sola tras `PAUSA_LIMPIAR_ANUNCIO_MS` (8 s) para que un texto idéntico de una tanda posterior ("4 pedidos nuevos.") se anuncie de nuevo.
+- **Aviso visible de pedidos nuevos remotos (Requisito 10.6–10.10):** elemento `data-aviso-pedidos-remotos`, debajo de la búsqueda y los filtros y antes de la tabla, con las clases de los avisos existentes y `break-words`. Reutiliza el texto de la región `sr-only` (`textoAnuncioPedidosRemotos`), la misma agrupación de 500 ms y se retira a los 8 s junto con la región. Lleva `aria-hidden="true"` y no tiene `role`, `aria-live`, `tabindex` ni botón de cerrar: no se anuncia dos veces ni recibe el foco, y no altera los filtros. No aparece para pedidos propios ni durante la carga inicial (lo filtra el hook) y se limpia al cambiar de sesión porque la página se vuelve a montar por empleado. Pruebas: 6 nuevas en `PedidosPage.realtime.test.jsx` (36 en el archivo) y dos ampliadas.
+- **Mejora pendiente:** anunciar los pedidos recuperados por resincronización tras una desconexión (no implementado por decisión de la usuaria). Hoy solo se anuncian los INSERT recibidos por el canal después de la primera sincronización.
+- **Desbordamiento de la cola (decisión K):** el hook conserva los últimos `MAX_ANUNCIOS_REMOTOS` (20) y cuenta en `anunciosOmitidos` los que salen antes de consumirse; el anuncio suma ambos, así que no hay pérdida silenciosa ("25 pedidos nuevos."). `descartarAnunciosHasta` pone `anunciosOmitidos` en 0 al cubrir el primer anuncio conservado (los omitidos son siempre más antiguos). Se reinicia al cambiar de sesión.
+- **Foco ante un cambio remoto (decisión L):** la página recuerda la fila enfocada (listener `focusin` en el documento) y el orden de las filas visibles. Si tras un render el elemento enfocado ya no existe (el pedido salió de la lista filtrada, o pasó a preparado y perdió sus botones), el foco no cae en `body`: va a la fila del mismo pedido si sigue visible (`<tr tabIndex={-1} data-pedido-id>`), si no a la siguiente fila visible, luego a la anterior y, como último recurso, al título. Se anuncia con un aviso discreto (`role="status"`, `data-aviso-remoto`, se retira solo a los 10 s o con la siguiente acción): "Pedido #0003 fue marcado como preparado por otro empleado." (más " Ya no aparece con los filtros actuales." si la fila ya no se ve) o "Pedido #0003 cambió y ya no coincide con los filtros actuales, por eso no aparece.". Si el pedido sigue visible y solo cambian sus datos, el elemento enfocado es el mismo y el foco se conserva sin aviso. No actúa si el empleado quitó el foco a propósito (`focusout` con el elemento aún conectado), con el panel abierto, durante una recarga ni cuando ya hay un destino pendiente de los mecanismos existentes (que actúan primero).
+- **Confirmación "Marcar preparado" abierta (decisión L):** si su pedido pasa a preparado, deja de estar pendiente o sale de la lista filtrada y no se está marcando desde esta sesión, se cierra durante el render con el mismo aviso más " Se cerró la confirmación." y, si el foco estaba dentro, se repone con la regla anterior. Si el pedido se está marcando desde aquí, el hook aplaza el evento y no se cierra nada; el marcado termina con su mensaje habitual.
+- **Panel de edición abierto (decisión M):** se deriva en cada render de la lista y del pedido que se abrió. Si pasa a preparado: `PedidoFormPanel` recibe `edicionBloqueada`, muestra "Este pedido fue marcado como preparado por otro empleado. Ya no se puede guardar; lo que escribiste se conserva hasta que cierres este panel." (`role="alert"`, salvo que ya haya un error de guardado, para no duplicar alertas) y "Guardar cambios" queda con `aria-disabled` y no hace nada (además de que `editarPedido` ya rechaza pedidos no pendientes). Si solo cambian sus datos: aviso informativo `role="status"` "Otro empleado modificó este pedido mientras lo editabas. Lo que escribiste no se ha cambiado; si guardas, se reemplazarán sus cambios."; no se sobrescribe lo escrito y se puede guardar (coherente con `editar_pedido`, que solo protege el estado con CF002; sin versionado, gana la última escritura).
+- **Crear con la sesión cambiada (decisión N):** `guardarPedido` ignora el resultado `sesionCambiada`: sin "Pedido #XXXX registrado.", sin foco y sin aviso de pedido oculto; si la página siguiera montada, solo cierra el panel de la sesión anterior (sin foco) para no invitar a guardar el mismo pedido otra vez. Normalmente el componente ya no existe: `PedidosPage` se vuelve a montar al cambiar de usuario y `App` desmonta la página al cerrar sesión.
+- **Tiempos (en `formatoPedido.js`):** `PAUSA_ANUNCIO_REMOTOS_MS` 500, `PAUSA_LIMPIAR_ANUNCIO_MS` 8000, `PAUSA_AVISO_REMOTO_MS` 10000 y `PAUSA_CONEXION_RECUPERADA_MS` 4000.
 
 **Controles de la lista:** la búsqueda, el filtro de estado y el filtro de zona son componentes propios (`BusquedaPedidos`, `FiltroEstado` y `FiltroZona`), aprobados como equivalente funcional de `PedidosToolbar`. "Nuevo pedido" permanece junto al título para proteger la restauración del foco (decisión J).
 
@@ -523,8 +534,14 @@ const {
   etiquetaZona,   // string — etiqueta de la zona vigente ('' con Todas)
   zonas,          // { clave, etiqueta }[] — zonas disponibles, calculadas sobre la lista completa
 
-  // Pendiente
-  // desconectado, Realtime
+  // Realtime (ver "Sincronización Realtime")
+  desconectado,   // boolean
+  vistaActualizada, // boolean
+  errorResincronizacion, // string | null
+  pedidosRemotosNuevos, // Array<{ secuencia, pedido }> — máximo 20
+  anunciosOmitidos, // number — anuncios que salieron de la cola por el límite sin consumirse
+  descartarAnunciosHasta, // (secuencia) => void — función estable
+  reintentarResincronizacion, // () => void — función estable; nueva resincronización sin `cargando`
 } = usePedidos()
 ```
 
@@ -580,9 +597,9 @@ Filtro por zona:
 - `etiquetaZona` es la etiqueta actual de la zona si sigue disponible, o la guardada al elegirla si ya no tiene pedidos; '' con Todas.
 - Se conserva durante las recargas y al renovar el token, y se reinicia al cambiar de usuario o cerrar sesión, aunque el hook siga montado. Las operaciones siguen usando la lista completa.
 
-Pendiente: la suscripción Realtime con `desconectado` (cambia a `true` con `CHANNEL_ERROR` o `TIMED_OUT` y vuelve a `false` con `SUBSCRIBED`; ver sección de Sincronización Realtime).
+`desconectado` (cambia a `true` con `CHANNEL_ERROR` o `TIMED_OUT` y vuelve a `false` con `SUBSCRIBED`) está implementado; ver la sección de Sincronización Realtime.
 
-Limitación conocida: `crearPedido` todavía devuelve `ok: true` si la sesión cambia mientras guarda (no toca la lista, pero no lo informa); `editarPedido` sí lo informa.
+`crearPedido` y la sesión cambiada: si la sesión cambia mientras se guarda, no toca la lista y devuelve `{ ok: true, sesionCambiada: true }` (sin `pedido`) si el servidor lo confirmó, o `{ ok: false, error }` si falló. El pedido pudo guardarse en el servidor, por eso no se presenta como fallido; tampoco como creación propia de la sesión nueva. `PedidosPage` lo ignora en silencio (decisión N). `editarPedido` y `marcarPreparado` devuelven un error de sesión cambiada.
 
 ---
 
@@ -1195,6 +1212,8 @@ flowchart TD
     L --> F
 ```
 
+**Cierre de sesión local (decisión implementada, Requisito 8.8 y 8.9):** `logout()` llama a `supabase.auth.signOut({ scope: 'local' })`. Sin opciones, supabase-js 2.119 usa el alcance global y revoca las sesiones del mismo usuario en todos los navegadores y dispositivos, algo no deseado para empleados que comparten cuenta en varios equipos (hallado en las pruebas manuales de Realtime). Con `local`, el SDK elimina primero la sesión del navegador, emite `SIGNED_OUT` y después intenta revocar el refresh token en el servidor (best-effort). Si `signOut` devuelve un error o lanza una excepción (por ejemplo sin red), `logout()` consulta `getSession()`: si ya no hay sesión local, aplica `aplicarSesion(null)` y devuelve `{ ok: true }` sin mostrar error; solo si la sesión sigue presente, o no se puede confirmar, devuelve `{ ok: false, error: MENSAJE_ERROR_CIERRE }`. La bandera `cierreSolicitado` evita el aviso de sesión expirada en el `SIGNED_OUT` del cierre voluntario, también en el caso de error posterior a la eliminación local; una expiración real sigue mostrando el aviso. Limitación de Supabase: el token de acceso ya emitido sigue siendo válido en el servidor hasta su expiración, aunque el refresh token se haya revocado. La limpieza de estado, filtros, anuncios y la suscripción Realtime depende de que la sesión pase a `null` (la página se desmonta y `usePedidos` reinicia todo).
+
 ---
 
 ## Sincronización Realtime
@@ -1207,13 +1226,13 @@ flowchart TD
   - No modifica datos, políticas RLS ni privilegios. Mantiene la identidad de réplica predeterminada (clave primaria), que basta para INSERT y UPDATE.
 - Autorización: Realtime evalúa cada evento con la política SELECT `empleado_lee_sus_pedidos` (`negocio_id = negocio_del_empleado()`) para el rol del suscriptor. El filtro `negocio_id=eq.…` del canal solo reduce el tráfico; no es la barrera de seguridad. No se usa `realtime.messages`, que solo hace falta para Broadcast y Presence.
 - **Estado real:** ejecutada manualmente en Supabase con autorización y sin errores. Verificaciones V1–V5 correctas: `public.pedidos` es la única tabla publicada, con sus 14 columnas y sin filtro de filas; la publicación (insert, update, delete y truncate activos, sin FOR ALL TABLES), RLS, la identidad de réplica `d`, las tres políticas y los privilegios no cambiaron.
-- **Pendiente:** la tarea 4.1 (servicio `suscribirPedidos`) está hecha. Faltan la integración en `usePedidos` (6.5 y 6.1), el banner en `PedidosPage` (12.1) y comprobar con dos sesiones que llegan eventos.
+- **Pendiente:** la tarea 4.1 (servicio `suscribirPedidos`) está hecha. La integración en `usePedidos` (6.5 y 6.1) y el banner y los anuncios en `PedidosPage` (12.1) están hechos. Falta comprobar con dos sesiones reales que llegan eventos.
 
 ### Suscripción al canal
 
 El servicio `suscribirPedidos` (ver "suscribirPedidos" en la API de `pedidosService`) abre y cierra el canal de Supabase Realtime, filtrado por el `negocio_id` del Empleado, y entrega pedidos ya convertidos y validados mediante `onInsert`, `onUpdate` y `onEstado`. No toca estado de React.
 
-`usePedidos` consumirá esa API (pendiente, tarea 6.5): suscribe en un efecto, actualiza la lista con los callbacks y deriva `desconectado` de `onEstado`.
+`usePedidos` consume esa API (tarea 6.5): suscribe en un efecto, actualiza la lista con los callbacks y deriva `desconectado` de `onEstado`.
 
 ### Eventos escuchados
 
@@ -1226,13 +1245,36 @@ Los eventos `DELETE` no se escuchan porque el módulo no expone eliminación de 
 
 ### Integración en usePedidos
 
-Pendiente (tareas 6.5 y 6.1). Decisiones aprobadas para `usePedidos`:
+**Implementado** en `usePedidos.js` (tareas 6.5 y 6.1), pendiente de revisión de la usuaria. Pruebas: `usePedidos.realtime.test.jsx` (36, incluida la Propiedad 18 con 100 casos). Verificación: ver "Estado de la verificación" al final de esta sección. El banner y los anuncios en la página (12.1) están implementados. Pendiente: prueba con dos sesiones reales.
+
+Campos nuevos del hook:
+
+- `desconectado`: `false` inicial; señal combinada: `true` si el canal está caído (`onEstado` desconectado) o el navegador indica que no hay red (`navigator.onLine === false`), y `false` solo cuando ninguna de las dos lo indica. Ligado a la sesión (usuario y negocio). Ver "Detección complementaria por el navegador".
+- `vistaActualizada`: `true` solo con conexión, última sincronización correcta (resincronización o `recargar()`) y nada pendiente. Es `false` mientras haya una resincronización en vuelo, una solicitud agrupada o en antirrebote, un reintento programado, una recarga en vuelo (`cargando`) o eventos aplazados por una operación en curso. Distingue "conexión recuperada" de "lista resincronizada".
+- `errorResincronizacion`: mensaje cuando una resincronización falla y se agotan los reintentos (ver abajo); la lista se conserva y `errorCarga` no cambia. Un éxito (resincronización o `recargar()`) lo limpia.
+- `pedidosRemotosNuevos`: `Array<{ secuencia, pedido }>` con los pedidos nuevos creados por otras sesiones que aún no se han anunciado (máximo `MAX_ANUNCIOS_REMOTOS` = 20, los más recientes). `secuencia` crece con cada anuncio y un id se anuncia una sola vez por sesión. No se anuncia durante la carga inicial, antes de la primera sincronización, por resincronizaciones, por UPDATE ni por pedidos creados localmente (un INSERT remoto que llega mientras se guarda un pedido local se retiene hasta que termina la creación). Se reinicia al cambiar de sesión.
+- `descartarAnunciosHasta(secuencia)`: función estable; retira de la cola los anuncios con `secuencia <=` la indicada (la interfaz la llama tras anunciarlos). Sin cambios mantiene la misma referencia de la cola.
+- `anunciosOmitidos`: cantidad de anuncios que salieron de la cola por el límite de `MAX_ANUNCIOS_REMOTOS` antes de consumirse (son más antiguos que todos los de la cola). `descartarAnunciosHasta` la pone en 0 cuando cubre el primer anuncio conservado. Se reinicia al cambiar de sesión. Con ella la interfaz anuncia el total real.
+- `reintentarResincronizacion()`: función estable para "Reintentar" tras agotar los reintentos. Pide una resincronización inmediata (sin `cargando`), limpia `errorResincronizacion` y empieza un ciclo nuevo de reintentos; sin suscripción vigente equivale a `recargar()`.
+- `crearPedido` devuelve `{ ok: true, sesionCambiada: true }` (sin `pedido`) si la sesión cambió mientras guardaba.
+
+Detalles de implementación:
+
+- Generación de sesión: un identificador que cambia en cada cierre e inicio de sesión (también al volver a entrar con el mismo usuario). El resultado cargado, el estado de conexión, los anuncios y el estado compartido de las consultas están ligados a ella; toda respuesta asíncrona (carga, recarga, resincronización, crear, editar, marcar) de una generación anterior se ignora y no recarga ni anuncia.
+- El estado propio de cada suscripción (consulta en vuelo, antirrebote de 300 ms `ESPERA_RESINCRONIZACION_MS`, reintentos) vive en el efecto sobre la sesión y el negocio; el estado compartido entre consultas y operaciones (registro de cambios, aplazados, anuncios hechos) vive en un ref por sesión. Solo se suscribe si la lista cargó sin error.
+- Consultas: la carga, la recarga y la resincronización son consultas numeradas. Los cambios (eventos y resultados locales) posteriores al inicio de una consulta, sea resincronización o `recargar()`, se reaplican sobre su respuesta y se programa otra consulta para converger. Una respuesta anterior a otra ya aplicada (A empieza, B empieza, B responde, A responde) se descarta.
+- Resincronización: una consulta en vuelo como máximo; las peticiones que llegan mientras tanto se agrupan en una sola posterior.
+- Reintentos: si una resincronización falla se reintenta tras las esperas de `ESPERAS_REINTENTO_MS` (1 s, 2 s, 4 s: máximo 3 reintentos), uno a la vez y cancelados al cambiar de sesión o desmontar. Agotados, queda `errorResincronizacion` y `vistaActualizada = false` hasta la siguiente reconexión, evento que requiera resincronizar o `recargar()` exitoso.
+- Operación local en curso: el evento de ese pedido se aplaza y, al terminar la operación, se pide una resincronización con antirrebote. La respuesta de una resincronización o recarga no pisa ese pedido (conserva la versión local) y también se reconcilia al terminar.
+- Si cambia el usuario, se cancela el canal y se ignoran eventos y respuestas de la sesión anterior.
+
+Decisiones aprobadas para `usePedidos`:
 
 - **Sesión:** `usePedidos` llama a `suscribirPedidos` en un efecto sobre `[idUsuario, negocioId]`. Los eventos de una sesión anterior se ignoran y el cleanup llama a `cancelar()`.
 - **A. Resincronización silenciosa:** tras la primera suscripción y tras cada reconexión (`reconexion === true`) se vuelve a consultar la lista sin activar `cargando`.
 - **B. Operaciones en curso:** los eventos de un pedido con una operación en curso (crear, editar, marcar preparado) no se descartan. Se aplazan y, al terminar la operación, se reconcilian o se resincroniza. Un número de secuencia de consulta evita que la respuesta de una consulta antigua pise eventos más recientes.
 - **C y D:** reglas de INSERT y UPDATE de la tabla anterior.
-- **E. Anuncio accesible:** los pedidos nuevos que llegan de otras sesiones se anuncian sin duplicados y nunca durante la carga inicial.
+- **E. Anuncio accesible:** los pedidos nuevos que llegan de otras sesiones se anuncian sin duplicados y nunca durante la carga inicial. Se exponen como cola (`pedidosRemotosNuevos`) para no perder anuncios si llegan varios seguidos; la interfaz (12.1) la consume y llama a `descartarAnunciosHasta`.
 - Las actualizaciones de estado en los callbacks usan la forma funcional (`prev => ...`).
 
 Riesgos:
@@ -1242,11 +1284,118 @@ Riesgos:
 - Los eventos de una sesión anterior se ignoran (ver Sesión).
 - Pendiente: sin columna de versión (`actualizado_en`), un evento atrasado puede pisar una versión más reciente. Las decisiones B y D lo reducen, pero el versionado queda para una futura migración; por ahora no se cambia la base.
 
+### Detección complementaria por el navegador
+
+**Motivo (Requisito 10.11 y 10.12).** La detección de desconexión dependía solo del canal de Realtime, que la detecta por el latido (cada 25 s) o por el cierre del socket. En la revisión manual el aviso tardó o no apareció con "Offline" de DevTools. Se añade una segunda señal, sin tocar `pedidosService.js`, y el mecanismo del canal queda intacto.
+
+**Decisión.** Dentro del efecto de suscripción de `usePedidos` (así se limpia con ella) hay dos marcas independientes: `canalCaido` (la señal de `onEstado`) y `navegadorSinRed`. Esta última se lee de `navigator.onLine` al empezar la suscripción (sin `navigator` se asume que hay red) y la actualizan los eventos `offline` y `online` de `window`. `desconectado = canalCaido || navegadorSinRed`; ambas marcas las publica `refrescar`.
+
+Reglas:
+
+- **`offline`:** `desconectado = true` de inmediato y `vistaActualizada = false`. La lista, los filtros, los formularios y los datos no se tocan. Se cancelan el antirrebote y el reintento programados, que quedan como solicitud pendiente. Mientras no haya red, `solicitar` no inicia consultas ni reintentos: solo deja la solicitud pendiente (las que llegan por eventos, aplazamientos o reconexión del canal no se pierden).
+- **Consulta en vuelo al perder la red:** puede terminar. Si responde bien se aplica con las reglas de siempre (número de consulta, registro de cambios, candados), pero la vista no pasa a actualizada mientras siga sin red. Si falla, no consume reintentos ni muestra `errorResincronizacion`; queda pendiente para `online`.
+- **`online`:** se quita la marca y se pide una resincronización silenciosa agrupada (con el antirrebote de 300 ms, que reinicia el ciclo de reintentos). No se da la conexión por recuperada: `vistaActualizada = true` y, en `EstadoConexion`, "Conexión recuperada" exigen canal conectado, navegador con red y resincronización terminada bien (nada pendiente). Si el canal sigue caído, el aviso se mantiene. `EstadoConexion` no cambió: recuerda el problema a partir de `desconectado`, que ahora incluye la red del navegador, así que muestra "Actualizando…" y "Conexión recuperada" igual que tras una caída del canal.
+- **`online` y reconexión del canal a la vez:** `online` usa el antirrebote y la reconexión del canal es inmediata, que lo sustituye: una sola consulta. Si una llega con la otra en vuelo, la agrupación existente deja una consulta posterior, de modo que no se pierde la necesaria.
+- **Cambios rápidos (offline/online/offline):** nunca hay dos consultas en vuelo; el estado final sigue al último evento y no hay confirmaciones prematuras.
+- **Limpieza:** al desmontar o cambiar de sesión se quitan ambos listeners y se limpian los temporizadores; los manejadores de una sesión anterior comprueban `vigente` y se ignoran.
+- El mensaje es el mismo y no cambian los anuncios de pedidos nuevos ni se anuncia por resincronización.
+
+**Evidencias de la revisión manual previa (bloques A y B).** Se observaron ocho pares `heartbeat`/`phx_reply` con ~72.6 ms; con "Offline" dejaron de verse las respuestas y apareció el aviso; al recuperar se vieron los tres estados; `navigator.onLine` pasó por true/false/true; la desconexión real se probó 5/5. En Opera GX y Edge, con "Offline" de DevTools, el aviso no apareció inicialmente tras 60 s. No se verificaron los listeners `online`/`offline` (no existían todavía).
+
+**Limitaciones.**
+
+- `navigator.onLine === true` no garantiza que haya Internet (solo indica que hay una interfaz de red). Esos casos los sigue cubriendo el latido del canal.
+- El comportamiento de "Offline" de DevTools con WebSockets ya abiertos no es uniforme entre navegadores; la causa exacta del retraso observado no se confirmó.
+- Safari y los móviles quedan para la etapa de compatibilidad.
+- La independencia de conectividad entre sesiones no demuestra el aislamiento de datos entre negocios.
+- La ausencia de solicitudes HTTP de resincronización sin red se comprobó observando Fetch/XHR en DevTools durante los periodos indicados.
+- La ausencia de resincronizaciones concurrentes está respaldada por las pruebas automatizadas, no demostrada directamente por las pruebas manuales.
+
+**Resultados de la validación manual (checkpoint 14).** Confirmados por la usuaria: 7 pruebas, 63/63 comprobaciones. Se verificó la detección de la desconexión, la conservación de lista, filtros y búsqueda, la recuperación automática sin recargar, sin duplicados y sin el error de reintentos agotados. La desconexión real afectó a ambos navegadores; las desconexiones simuladas en un navegador no afectaron a la otra sesión.
+
+| # | Prueba | Comprobaciones |
+|---|---|---|
+| 1 | Detección inmediata | 5/5 |
+| 2 | Espera sin red | 5/5 |
+| 3 | Recuperación de conexión | 7/7 |
+| 4 | Cambios rápidos | 7/7 |
+| 5A | Opera GX | 10/10 |
+| 5B | Microsoft Edge | 10/10 |
+| 6 | Desconexión real de Wi-Fi | 9/9 |
+| 7 | Independencia entre sesiones | 10/10 |
+| | **Total** | **63/63** |
+
+### Estado de la verificación (Realtime en `usePedidos`)
+
+- Pruebas del hook: `usePedidos.realtime.test.jsx` (57 pruebas, 11 de ellas de la detección por el navegador: inicio sin red, `offline`/`online` con lista y filtros conservados, canal caído con red, consulta en curso (respuesta correcta y fallo), sin reintentos sin red, cambios rápidos, coincidencia con la reconexión del canal y limpieza de listeners al desmontar y al cambiar de sesión; el resto: suscripción, conexión, resincronización y reintentos, eventos, operaciones en curso, aislamiento de sesión, recarga, `vistaActualizada`, anuncios, anuncios omitidos, `reintentarResincronizacion`, `crearPedido` con sesión cambiada y Propiedad 18).
+- Pruebas de la página: `PedidosPage.realtime.test.jsx` (38 pruebas, 2 de ellas con la red del navegador: aviso en la región `aria-live`, "Actualizando…" y "Conexión recuperada" solo con `online` + canal + resincronización correcta; incluyen el aviso visible de pedidos nuevos remotos: texto compartido, `aria-hidden`, retiro a los 8 s, pedidos propios y cambio de sesión): estado de la conexión (las cuatro situaciones), anuncios (agrupación, desbordamiento, descarte, sin duplicados, StrictMode, pedidos propios, regiones separadas), foco ante cambios remotos, confirmación abierta, edición abierta y crear con la sesión cambiada. Mutaciones focalizadas (agrupación, descarte, foco tras retiro remoto, ignorar `sesionCambiada`, conteo de omitidos, cierre de confirmación obsoleta, bloqueo del guardado, limpieza del error al reintentar, aviso en la primera conexión) fueron detectadas por estas pruebas y los archivos se restauraron por hash. Las cifras de la suite completa, lint y build de la última ejecución se indican en el informe de entrega.
+- Propiedad 13 (Requisito 7.4): `usePedidos.editar.propiedad.test.jsx` (100 casos, pasa).
+- Prueba inestable: ver el informe de entrega (investigación acotada; un fallo aislado 949/950 no se reprodujo).
+- Pruebas manuales con dos sesiones (misma cuenta en navegadores independientes: Chrome/Opera GX y Edge), aprobadas por la usuaria:
+
+| # | Prueba | Comprobaciones |
+|---|---|---|
+| 1 | Creación de pedidos en tiempo real | 7/7 |
+| 2 | Actualización de estado | 6/6 |
+| 3 | Edición de pedidos | 7/7 |
+| 4 | Conservación de filtros y foco del teclado | 7/7 |
+| 5 | Protección del formulario ante preparación remota | 7/7 |
+| 6 | Desconexión y reconexión | 9/9 |
+| 7 | Confirmaciones obsoletas | 5/5 |
+| 8 | Notificaciones de pedidos nuevos | 8/8 |
+| 9 | Cierre y reinicio de sesión | 8/8 |
+| | **Total** | **9/9 pruebas, 64/64 comprobaciones** |
+
+- Evidencias de la prueba 8: Prueba RT 05 reveló que el anuncio original era solo ARIA; se añadió el aviso visible y los criterios 10.6–10.10. Prueba RT 06 (#0009), creada desde Opera GX, no generó aviso remoto en ese navegador. Prueba RT 07 (#0010), creada desde Edge, llegó sola a Opera GX con el aviso visible "Nuevo pedido #0010 de Prueba RT 07."; el MutationObserver confirmó el mismo texto en la región ARIA; el aviso desapareció a los ~8 s y la región se vació; sin avisos en el navegador creador ni duplicados.
+- Evidencias de la prueba 9: cierre de sesión correcto y la pantalla de pedidos desaparece; nuevo inicio con la misma cuenta con carga correcta, buscador y filtros restablecidos, sin notificaciones antiguas ni anuncios en la carga inicial, sin duplicados ni errores visibles. Los pedidos #0001 y #0002 no se modificaron.
+
+**Validaciones manuales pendientes (NO validadas manualmente):**
+
+- Aislamiento entre negocios distintos y entre empleados con cuentas distintas (las pruebas usaron sesiones independientes de la misma cuenta). **Obligatoria antes del despliegue**, aunque la tarea 4.4 sea opcional.
+- Lectura efectiva con NVDA y Safari.
+- Agrupación de pedidos simultáneos: solo pruebas automáticas.
+- Agotamiento de reintentos de resincronización: no reproducido manualmente.
+- Cambio de sesión durante una operación en curso.
+- Edición concurrente con cambios remotos de datos.
+- Pedidos recuperados por resincronización no generan anuncios (decisión de diseño vigente; mejora pendiente).
+- Cierre de sesión local (`signOut({ scope: 'local' })`): validado manualmente por la usuaria en el checkpoint 14 (bloque A, cierre local, 7/7; bloque B, cierre sin red, 7/7).
+- Checkpoint 14: bloque C (estilos) validado manualmente (16/16, con las limitaciones de la subsección de revisión manual de estilos); bloque D (diseño responsivo) validado manualmente (19/19, con las limitaciones de la subsección de revisión manual de diseño responsivo). Siguen pendientes lo demás de esta lista (aislamiento entre negocios, NVDA y Safari, etc.).
+- Medición de contraste y conformidad WCAG (valores hexadecimales y relaciones de contraste): no realizada.
+- Independencia de conectividad entre sesiones: no demuestra el aislamiento de datos entre negocios.
+- Resincronizaciones concurrentes: respaldadas por pruebas automatizadas, no demostradas directamente por las pruebas manuales.
+- `navigator.onLine` no garantiza acceso efectivo a Internet.
+- Riesgos técnicos que siguen: sin versionado (`actualizado_en`), prueba automática inestable aplazada, requisito 9.7, `search_path` de `negocio_del_empleado`, endurecimiento de `crear_pedido` y columna Zona "Tienda".
+
+**Trazabilidad del Requisito 10:**
+
+| Criterio | Implementación | Pruebas automáticas | Prueba manual |
+|---|---|---|---|
+| 10.1 | `suscribirPedidos` + `usePedidos` | `pedidosService.realtime.test.js`, `usePedidos.realtime.test.jsx` | 1, 2, 3 |
+| 10.2 | Decisión de usar Supabase Realtime | n/a | n/a |
+| 10.3 | `usePedidos` | Propiedad 18 en `usePedidos.realtime.test.jsx` | 4 |
+| 10.4 | `EstadoConexion` / `PedidosPage` | `PedidosPage.realtime.test.jsx` | 6 |
+| 10.5 | Resincronización en `usePedidos` + `EstadoConexion` | `usePedidos.realtime.test.jsx`, `PedidosPage.realtime.test.jsx` | 6 |
+| 10.6–10.9 | `PedidosPage`: aviso visible + región ARIA | `PedidosPage.realtime.test.jsx` | 8 |
+| 10.10 | `PedidosPage`: aviso visible + región ARIA | `PedidosPage.realtime.test.jsx` | 8, 9 |
+| 10.11 | `usePedidos`: `navegadorSinRed` (`offline`, sin reintentos sin red) + `EstadoConexion` | `usePedidos.realtime.test.jsx`, `PedidosPage.realtime.test.jsx` | Validada (conectividad 1–7, 63/63) |
+| 10.12 | `usePedidos`: `online`, resincronización agrupada y recuperada solo con canal + red + resincronización correcta | `usePedidos.realtime.test.jsx`, `PedidosPage.realtime.test.jsx` | Validada (conectividad 1–7, 63/63) |
+
 ### Indicador visual de desconexión
 
 Cuando `desconectado === true`, `PedidosPage` muestra un banner de advertencia al usuario: *"Sin conexión en tiempo real. Los datos pueden no estar actualizados."*
 
 Cuando el canal reporta `SUBSCRIBED` tras una reconexión, `desconectado` vuelve a `false` y el banner desaparece automáticamente.
+
+**Implementado en `EstadoConexion.jsx`** (props `desconectado`, `vistaActualizada`, `errorResincronizacion`, `onReintentar`; sin campo nuevo en el hook para "resincronizando", que se deriva). Cuatro situaciones, siempre con texto además de color, sin bloquear el trabajo y con la lista visible (no se usa `cargando`):
+
+| Situación | Cuándo | Texto | Región |
+|---|---|---|---|
+| Conexión perdida | `desconectado` | "Sin conexión en tiempo real. Los datos pueden no estar actualizados." | `aria-live="polite"` |
+| Resincronizando | hubo un problema, ya no está desconectado ni en error y `!vistaActualizada` | "Actualizando la lista de pedidos…" | `aria-live="polite"` |
+| Error de resincronización | `errorResincronizacion` (reintentos agotados) | el mensaje del hook + botón "Reintentar" | `role="alert"` |
+| Conexión recuperada | hubo un problema y `vistaActualizada` | "Conexión recuperada. La lista está actualizada." | `aria-live="polite"`; se retira sola a los 4 s |
+
+"Resincronizando" y "recuperada" solo aparecen después de una pérdida de conexión o un error (el componente lo recuerda ajustando su estado durante el render), así que no salen en la primera conexión normal ni se repiten en cada render. Prioridad si coinciden: perdida, error, resincronizando, recuperada. El contenedor `aria-live="polite"` está siempre montado y sin `role` (como la región de resultados), para no sumarse a los `role="status"` de la página. `role="alert"` solo se usa en el error, que exige una acción.
 
 ---
 
@@ -1492,6 +1641,10 @@ Reglas:
 
 El estado `desconectado` en `usePedidos` no interrumpe el trabajo: el Empleado puede seguir creando y editando pedidos. El banner de desconexión informa que la vista podría no estar actualizada hasta que la conexión se restablezca.
 
+`desconectado` combina el canal de Realtime y la señal del navegador (`navigator.onLine`, eventos `offline` y `online`): el aviso aparece de inmediato cuando el navegador pierde la red, sin esperar al latido. Mientras no hay red no se hacen consultas ni reintentos; un fallo de una consulta en vuelo sin red no consume reintentos ni muestra el error final. Al volver la red se resincroniza, y la conexión solo se da por recuperada con el canal conectado y la resincronización correcta. Ver "Detección complementaria por el navegador". Limitación: `navigator.onLine === true` no garantiza Internet; el latido del canal sigue cubriendo ese caso.
+
+Cuando las resincronizaciones fallan y se agotan los reintentos, `errorResincronizacion` muestra una alerta con "Reintentar" encima de la lista, que se conserva. "Reintentar" llama a `reintentarResincronizacion()` (nueva resincronización inmediata, sin `cargando`, con un ciclo nuevo de reintentos) y no a `recargar()`, que sí activaría `cargando` y sustituiría la lista por "Cargando pedidos…". El botón desaparece al empezar, así que el foco pasa al título.
+
 ### Estado vacío sin errores
 
 - Sin filtros activos y sin pedidos: *"No hay pedidos registrados."* La tabla no muestra acciones todavía.
@@ -1499,7 +1652,70 @@ El estado `desconectado` en `usePedidos` no interrumpe el trabajo: el Empleado p
 - Error de carga (`errorCarga`): se muestra el mensaje con un botón "Reintentar" que llama a `recargar()`.
 - Con filtros activos que no producen resultados (pendiente con los filtros): *"Ningún pedido coincide con los filtros aplicados."*
 
+### Traducción automática del navegador
+
+**Incidencia:** en Chrome con la traducción automática activa, al cambiar el filtro de estado aparecía `NotFoundError` en `FiltroEstado.jsx:54`. Sin traducción, en incógnito, en Edge y en Opera GX funcionaba.
+
+**Causa probable:** el traductor sustituye los nodos de texto por elementos `<font>`. React conserva la referencia al nodo de texto original (issue 11538 de React). Al insertar o quitar el `✓` condicional junto al texto suelto de la etiqueta, llama a `insertBefore` o `removeChild` con un nodo que ya no es hijo de la `<label>`. La prueba nueva reproduce el mismo `NotFoundError` en jsdom.
+
+**Solución:**
+- `index.html`: `<html lang="es" translate="no">`, `<meta name="google" content="notranslate" />` y título `CarniFlow`. La interfaz está en español, y el `lang="en"` anterior provocaba que el navegador ofreciera traducirla.
+- `FiltroEstado`: la etiqueta va en un `<span>` propio, de modo que el `✓` condicional ya no es hermano de un nodo de texto suelto.
+
+**Limitaciones:**
+- No protege contra cualquier modificación externa del DOM (extensiones, traductores que ignoren `translate="no"`).
+- Los botones con texto alternante podrían mostrar texto desactualizado si una página se traduce a la fuerza.
+- Quien quiera traducir la aplicación con el navegador ya no podrá.
+- La lectura con voz en español con NVDA queda para la etapa de accesibilidad. Safari también queda pendiente.
+- En Opera GX no se confirmó la disponibilidad de un traductor integrado: solo se comprobó que los filtros funcionaron sin errores, no que se bloqueara un traductor.
+
+**Resultados de la validación manual (checkpoint 14).** Confirmados por la usuaria: 3/3 pruebas, 27/27 comprobaciones. Los filtros funcionan con ratón y teclado, conservan su indicador de selección, sin pantallas en blanco ni errores de consola. No se reprodujo la incidencia original de Chrome en las condiciones probadas.
+
+| Navegador | Comprobaciones |
+|---|---|
+| Chrome normal | 9/9 |
+| Microsoft Edge | 9/9 |
+| Opera GX | 9/9 |
+| **Total** | **27/27** |
+
 ---
+
+### Desbordamiento horizontal en móvil (checkpoint 14, bloque D)
+
+- Causa: el <span className="sr-only">Sin acciones disponibles</span> de PedidoRow (pedidos preparados) es position: absolute y el contenedor overflow-x-auto de PedidosTable no estaba posicionado, por lo que el span escapaba del recorte y ensanchaba la página.
+- Mediciones de la usuaria (Chrome, 390 × 844): filtro Preparados, clientWidth 390 y scrollWidth 649 (259 px de desbordamiento); filtro Pendientes, 390 y 390. Consecuencias observadas: contenido en la mitad izquierda a 390, 360 y 320 px, y probable corte del panel "Nuevo pedido" a 320 px.
+- Corrección: relative en el contenedor de la tabla (PedidosTable.jsx), sin tocar los sr-only.
+- Regresión manual tras la corrección (confirmada por la usuaria; son repeticiones de comprobaciones del bloque D y no se suman al total): R1 lista a 390, 360 y 320 px: 9/9, con anchos de página iguales a 320, 360 y 390 px y acciones de la tabla accesibles; R2 formulario a 320 × 640, 360 × 800 y 1366 × 768: 6/6 (campos completos, botones visibles y funcionales, validación legible, desplazamiento vertical correcto, sin espacio blanco excesivo); R3 escritorio a 1366 × 768, 1280 × 800 y 1024 × 768: 6/6, sin desbordamiento horizontal; R4: 6/6 (D3 tablet; D6 comprobación 15; D7 comprobación 16; D8 comprobaciones 17, 18 y 19). Total de la regresión: 27/27.
+- Conclusión: la corrección con `relative` fue suficiente; no se necesita `flex-wrap` ni modificar `PedidoFormPanel.jsx`.
+- Limitaciones (previas a la validación): jsdom no mide geometría, por eso la prueba es estructural (el contenedor tiene relative y overflow-x-auto, y el texto sr-only sigue en la tabla); la validación manual del bloque D quedó completada (ver arriba); el pie del formulario a 320 px no se cortó, por lo que no se usó `flex-wrap`. Observación sin corregir: max-w-xs no limita el ancho de las celdas de tabla en la columna Productos.
+
+### Revisión manual de diseño responsivo (checkpoint 14, bloque D)
+
+Confirmada por la usuaria: 19/19 comprobaciones principales aprobadas (D1–D8). La regresión del desbordamiento horizontal (R1–R4, 27/27) se cuenta aparte.
+
+Limitaciones:
+
+- Pruebas responsivas por emulación en Chrome, no en dispositivos físicos.
+- En la regresión D6 no se confirmaron individualmente los avisos remotos y de confirmación.
+- Posible inestabilidad de `PedidosPage.zona.test.jsx` (un fallo aislado `norte (sin pedidos)` frente a `Norte (sin pedidos)`, no reproducido).
+- `max-w-xs` no limita el ancho de la columna Productos.
+- No se declara conformidad WCAG completa.
+- NVDA, Safari y el aislamiento real entre negocios siguen pendientes; el aislamiento es obligatorio antes del despliegue.
+- Se conservan todos los riesgos técnicos ya documentados.
+
+### Resumen del checkpoint 14
+
+| Bloque | Comprobaciones |
+|---|---|
+| A (cierre de sesión local) | 7/7 |
+| B (cierre sin red) | 7/7 |
+| Detección de conectividad | 63/63 |
+| Prevención de traducción | 27/27 |
+| C (estilos) | 16/16 |
+| D (diseño responsivo) | 19/19 |
+| **Total (comprobaciones distintas)** | **139/139** |
+
+Regresión adicional del bloque D (repeticiones, no sumadas): 27/27. Automatizadas: 1031/1031 pruebas en 43 archivos, lint sin errores ni avisos, build sin errores.
 
 ## Testing Strategy
 
@@ -1638,7 +1854,7 @@ Las pruebas PBT se aplican a lógica pura donde los generadores aportan cobertur
 | Carga desde Supabase al inicializar | `usePedidos` (mock) | Feature: gestion-de-pedidos, Property 15 |
 | Filtros preservados al recibir actualización Realtime | `usePedidos` (mock de canal) | Feature: gestion-de-pedidos, Property 18 |
 
-**Estado de verificación:** 928 pruebas automáticas aprobadas en 38 archivos; `npm run lint` sin errores ni avisos; `npm run build` sin errores. Pruebas reales en Supabase: creación y edición del pedido #0001, y marcado del pedido de prueba #0002 (ver "Marcar preparado").
+**Estado de verificación:** 1031 pruebas automáticas aprobadas en 43 archivos; `npm run lint` sin errores ni avisos; `npm run build` sin errores. Pruebas reales en Supabase: creación y edición del pedido #0001, y marcado del pedido de prueba #0002 (ver "Marcar preparado").
 
 Pruebas de edición: `pedidosService.editar.test.js`, `usePedidos.editar.test.jsx` (incluye una propiedad de 100 casos: solo cambia el pedido editado y se conserva el orden), `validacionPedido.edicion.test.js`, `PedidoFormPanel.editar.test.jsx`, `PedidoFormPanel.integracion.test.jsx` y `PedidosPage.editar.test.jsx`. Se usaron pruebas de mutación para confirmar que las pruebas detectan la pérdida de las protecciones de sesión, duplicados y foco.
 

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-CarniFlow es una aplicación web desktop-first para gestionar pedidos y entregas en carnicerías pequeñas y medianas de México. Este documento describe los requisitos funcionales del módulo **Gestión de Pedidos**, el cual permite a los empleados autenticados registrar, consultar, filtrar, editar y actualizar el estado de los pedidos del día. Los datos se persisten en PostgreSQL a través de Supabase, lo que habilita el acceso compartido entre varios empleados de la misma carnicería desde cualquier navegador. La interfaz opera completamente en español.
+CarniFlow es una aplicación web desktop-first para gestionar pedidos y entregas en carnicerías pequeñas y medianas de México. Este documento describe los requisitos funcionales del módulo **Gestión de Pedidos**, el cual permite a los empleados autenticados registrar, consultar, filtrar, editar y actualizar el estado de los pedidos del día. Los datos se persisten en PostgreSQL a través de Supabase, lo que habilita el acceso compartido entre varios empleados de la misma carnicería desde cualquier navegador. La interfaz opera completamente en español. Por ahora la aplicación se orienta a usuarios de habla hispana en México, por lo que el documento declara el idioma español y no admite la traducción automática del navegador.
 
 ## Glossary
 
@@ -68,6 +68,7 @@ CarniFlow es una aplicación web desktop-first para gestionar pedidos y entregas
 2. THE Lista_Pedidos SHALL ordenar los pedidos de más reciente a más antiguo según la fecha y hora de recepción.
 3. WHEN el Empleado guarda un pedido nuevo o modifica uno existente, THE Lista_Pedidos SHALL reflejar el cambio de forma inmediata.
 4. WHEN no existen pedidos registrados para el Negocio activo o los filtros activos no producen resultados, THE Lista_Pedidos SHALL mostrar un mensaje informativo en lugar de una lista vacía sin contexto.
+5. THE Sistema SHALL declarar el español (`lang="es"`) como idioma del documento y SHALL indicar al navegador que no traduzca automáticamente la interfaz (`translate="no"`), porque la aplicación se orienta actualmente a usuarios de habla hispana en México.
 
 ---
 
@@ -172,6 +173,8 @@ CarniFlow es una aplicación web desktop-first para gestionar pedidos y entregas
 5. WHEN el Empleado cierra sesión, THE Sistema SHALL invalidar la Sesión activa y redirigir a la pantalla de inicio de sesión.
 6. WHEN un usuario no autenticado intenta acceder a cualquier ruta del módulo de pedidos, THE Sistema SHALL redirigir a la pantalla de inicio de sesión.
 7. IF la Sesión del Empleado expira durante el uso de la aplicación, THEN THE Sistema SHALL redirigir al Empleado a la pantalla de inicio de sesión con un mensaje informativo indicando que la sesión ha expirado.
+8. WHEN el Empleado cierra sesión voluntariamente, THE Sistema SHALL cerrar únicamente la Sesión del navegador actual, sin cerrar las Sesiones del mismo Empleado en otros navegadores o dispositivos.
+9. IF la Sesión local se cerró pero no se pudo confirmar la revocación en el servidor, THEN THE Sistema SHALL tratar el cierre como correcto y redirigir a la pantalla de inicio de sesión sin mostrar un error.
 
 ---
 
@@ -202,3 +205,10 @@ CarniFlow es una aplicación web desktop-first para gestionar pedidos y entregas
 3. WHEN el Sistema recibe una actualización de otro Empleado y la incorpora en la Lista_Pedidos, THE Lista_Pedidos SHALL mantener los filtros y el texto de búsqueda activos sin reiniciarlos.
 4. IF la conexión con Supabase se interrumpe mientras el Empleado tiene la aplicación abierta, THEN THE Sistema SHALL mostrar un indicador visual que informe al Empleado que los datos podrían no estar actualizados.
 5. WHEN la conexión con Supabase se restablece tras una interrupción, THE Sistema SHALL sincronizar los pedidos automáticamente y ocultar el indicador de desconexión.
+6. WHEN el Sistema recibe en tiempo real uno o más pedidos nuevos creados por otro Empleado en otra Sesión, THE Lista_Pedidos SHALL mostrar un aviso visible debajo de la búsqueda y los filtros con el mismo texto que el anuncio para lectores de pantalla, agrupando los pedidos recibidos en un intervalo de 500 ms.
+7. THE Sistema SHALL retirar el aviso visible de pedidos nuevos a los 8 segundos de mostrarlo.
+8. IF el pedido nuevo fue creado en la misma Sesión o llega durante la carga inicial, THEN THE Sistema SHALL omitir el aviso visible y el anuncio para ese pedido.
+9. THE Sistema SHALL ocultar el aviso visible a los lectores de pantalla, que reciben el anuncio solo por la región accesible, y SHALL mantener el aviso sin recibir el foco ni alterar los filtros activos.
+10. WHEN cambia la Sesión, THE Sistema SHALL retirar el aviso visible de la Sesión anterior.
+11. WHEN el navegador indica que perdió la conexión de red, THE Sistema SHALL mostrar de inmediato el indicador de desconexión, conservando la Lista_Pedidos, los filtros y los formularios, sin esperar a que el canal en tiempo real detecte la pérdida, y SHALL suspender los reintentos y las resincronizaciones hasta que el navegador indique que recuperó la conexión.
+12. WHEN el navegador indica que recuperó la conexión de red, THE Sistema SHALL resincronizar los pedidos y SHALL considerar la conexión recuperada solo cuando el canal en tiempo real esté conectado y la resincronización haya terminado correctamente.

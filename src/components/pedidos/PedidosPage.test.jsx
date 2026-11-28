@@ -33,6 +33,14 @@ vi.mock('../../hooks/usePedidos.js', () => ({
     recargar: simulado.recargar,
     crearPedido: simulado.crearPedido,
     editarPedido: simulado.editarPedido,
+    // Realtime: sin conexión perdida, sin errores y sin anuncios pendientes.
+    desconectado: false,
+    vistaActualizada: false,
+    errorResincronizacion: null,
+    pedidosRemotosNuevos: [],
+    anunciosOmitidos: 0,
+    descartarAnunciosHasta: vi.fn(),
+    reintentarResincronizacion: vi.fn(),
   }),
 }))
 

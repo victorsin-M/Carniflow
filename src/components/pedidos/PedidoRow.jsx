@@ -84,8 +84,12 @@ export default function PedidoRow({ pedido, onEditar, marcado, faseMarcado = nul
 
   return (
     <tr
+      data-pedido-id={pedido.id}
       data-estado={estado}
-      className={`border-b border-carni-carbon/10 last:border-b-0 ${ESTILO_FILA[estado] ?? ''}`}
+      // Enfocable solo por programa: destino del foco si un cambio remoto retira los
+      // botones de la fila (por ejemplo, al pasar a preparado).
+      tabIndex={-1}
+      className={`border-b border-carni-carbon/10 last:border-b-0 focus:outline-2 focus:-outline-offset-2 focus:outline-carni-carbon ${ESTILO_FILA[estado] ?? ''}`}
     >
       <td className="whitespace-nowrap px-3 py-2 font-mono font-semibold">{folio}</td>
       <td className="whitespace-nowrap px-3 py-2">

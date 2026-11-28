@@ -1,5 +1,14 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "6.11 Escribir prueba de propiedad: filtros preservados al recibir evento Realtime": {
+      "status": "passed",
+      "lastRunTimestamp": 1795584291448
+    },
+    "12.2 Escribir prueba de propiedad: inmutabilidad de metadatos al editar": {
+      "status": "passed",
+      "lastRunTimestamp": 1795621711684
+    }
+  },
   "executionHistory": {
     "1. Configurar el entorno de pruebas": [
       {
@@ -466,6 +475,135 @@
         "executionId": "e9544939-c094-40e4-9b62-903ccafacdd9",
         "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
         "timestamp": 1795489229399
+      }
+    ],
+    "4.1 Crear `src/services/pedidosService.js` — funciones de acceso a datos": [
+      {
+        "executionId": "2806b149-f175-413e-b3e6-2ad65c88c645",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795548373530
+      },
+      {
+        "executionId": "2806b149-f175-413e-b3e6-2ad65c88c645",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795548379120
+      }
+    ],
+    "4. Implementar `pedidosService.js`": [
+      {
+        "executionId": "2806b149-f175-413e-b3e6-2ad65c88c645",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795548379342
+      }
+    ],
+    "6.5 Implementar suscripción Realtime en `usePedidos`": [
+      {
+        "executionId": "2806b149-f175-413e-b3e6-2ad65c88c645",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795548393217
+      },
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620514939
+      }
+    ],
+    "6.1 Crear `src/hooks/usePedidos.js` — inicialización async y estado base": [
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620518761
+      },
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620522320
+      }
+    ],
+    "6. Implementar el hook `usePedidos` (adaptado a Supabase + Realtime)": [
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620522443
+      }
+    ],
+    "6.6 Escribir pruebas de ejemplo para `usePedidos`": [
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620527015
+      },
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620530855
+      }
+    ],
+    "6.11 Escribir prueba de propiedad: filtros preservados al recibir evento Realtime": [
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620534370
+      },
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620538585
+      }
+    ],
+    "12.1 Crear `src/components/pedidos/PedidosPage.jsx`": [
+      {
+        "executionId": "816f052a-a89d-459d-a626-a169b8c82b3b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795620664361
+      },
+      {
+        "executionId": "67daacbb-ad24-42e5-91c9-313a804c87a7",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710077365
+      }
+    ],
+    "12. Implementar `PedidosPage`": [
+      {
+        "executionId": "67daacbb-ad24-42e5-91c9-313a804c87a7",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710077795
+      }
+    ],
+    "12.2 Escribir prueba de propiedad: inmutabilidad de metadatos al editar": [
+      {
+        "executionId": "67daacbb-ad24-42e5-91c9-313a804c87a7",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710081731
+      },
+      {
+        "executionId": "67daacbb-ad24-42e5-91c9-313a804c87a7",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710085313
+      }
+    ],
+    "9. Punto de control — lógica de negocio": [
+      {
+        "executionId": "941f3d13-4cb2-47ed-8aba-ade7bb4df89b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710164580
+      },
+      {
+        "executionId": "941f3d13-4cb2-47ed-8aba-ade7bb4df89b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710168203
+      }
+    ],
+    "14. Punto de control final": [
+      {
+        "executionId": "941f3d13-4cb2-47ed-8aba-ade7bb4df89b",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795710257346
+      },
+      {
+        "executionId": "a8c83f97-0e3f-497e-8df0-07b915bda7e9",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795833036741
       }
     ]
   }

@@ -25,6 +25,54 @@ export function textoAnuncioResultados(cantidad) {
   return cantidad === 1 ? '1 pedido encontrado.' : `${cantidad} pedidos encontrados.`
 }
 
+/** Textos del estado de la conexión en tiempo real (Requisito 10.4 y 10.5). */
+export const MENSAJES_CONEXION = {
+  sinConexion: 'Sin conexión en tiempo real. Los datos pueden no estar actualizados.',
+  resincronizando: 'Actualizando la lista de pedidos…',
+  recuperada: 'Conexión recuperada. La lista está actualizada.',
+}
+
+/** Tiempo que permanece visible la confirmación de "conexión recuperada". */
+export const PAUSA_CONEXION_RECUPERADA_MS = 4000
+/** Pausa para agrupar pedidos remotos que llegan casi a la vez en un solo anuncio. */
+export const PAUSA_ANUNCIO_REMOTOS_MS = 500
+/** Tras este tiempo la región de anuncios de pedidos remotos vuelve a quedar vacía. */
+export const PAUSA_LIMPIAR_ANUNCIO_MS = 8000
+/** Tiempo que permanece visible un aviso de cambio remoto. */
+export const PAUSA_AVISO_REMOTO_MS = 10000
+/** Hasta cuántos folios se listan en el anuncio de varios pedidos nuevos. */
+export const MAX_FOLIOS_ANUNCIO = 3
+
+/**
+ * Texto del anuncio de pedidos nuevos creados por otros empleados. Agrupa todo lo
+ * pendiente en un solo mensaje y cuenta también los anuncios que salieron de la cola
+ * por el límite (`omitidos`), para decir siempre el total real.
+ *   1 pedido:          "Nuevo pedido #0012 de Ana."
+ *   2 o 3 pedidos:     "3 pedidos nuevos: #0012, #0013 y #0014."
+ *   más (u omitidos):  "25 pedidos nuevos."
+ */
+export function textoAnuncioPedidosRemotos(pedidos, omitidos = 0) {
+  const lista = Array.isArray(pedidos) ? pedidos : []
+  const extra = Number.isInteger(omitidos) && omitidos > 0 ? omitidos : 0
+  const total = lista.length + extra
+  if (total === 0) return ''
+
+  if (total === 1) {
+    const folio = formatearFolio(lista[0].folio)
+    const nombre = String(lista[0].cliente?.nombre ?? '').trim()
+    return nombre ? `Nuevo pedido ${folio} de ${nombre}.` : `Nuevo pedido ${folio}.`
+  }
+  if (extra === 0 && total <= MAX_FOLIOS_ANUNCIO) {
+    const folios = lista
+      .map((p) => p.folio)
+      .sort((a, b) => a - b)
+      .map(formatearFolio)
+    const ultimo = folios.pop()
+    return `${total} pedidos nuevos: ${folios.join(', ')} y ${ultimo}.`
+  }
+  return `${total} pedidos nuevos.`
+}
+
 const ETIQUETA_ESTADO = {
   pendiente: 'Pendiente',
   preparado: 'Preparado',

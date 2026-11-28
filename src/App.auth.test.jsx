@@ -21,6 +21,7 @@ vi.mock('./services/supabaseClient.js', () => ({ supabase: { auth } }))
 
 // Con sesión, PedidosPage consulta la carnicería y sus pedidos: también se simula.
 vi.mock('./services/pedidosService.js', () => ({
+  suscribirPedidos: vi.fn(() => () => Promise.resolve()),
   obtenerNegocioDelEmpleado: vi.fn(async () => ({ data: 'negocio-falso-1', error: null })),
   getPedidos: vi.fn(async () => ({ data: [], error: null })),
   createPedido: vi.fn(),
@@ -29,6 +30,7 @@ vi.mock('./services/pedidosService.js', () => ({
 }))
 
 import App from './App.jsx'
+import { suscribirPedidos } from './services/pedidosService.js'
 import { useAuth } from './hooks/useAuth.js'
 
 const SESION = {
@@ -238,7 +240,12 @@ describe('Inicio de sesión', () => {
 describe('Cierre de sesión y expiración', () => {
   beforeEach(conSesion)
 
-  it('cerrar sesión llama a signOut y vuelve al login sin aviso de expiración', async () => {
+  const clicCerrar = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    })
+
+  it('cerrar sesión llama a signOut con alcance local y vuelve al login sin aviso de expiración', async () => {
     auth.signOut.mockImplementation(async () => {
       estado.emitir('SIGNED_OUT', null)
       return { error: null }
@@ -246,31 +253,74 @@ describe('Cierre de sesión y expiración', () => {
     render(<App />)
     await tituloSesion()
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
-    })
+    await clicCerrar()
 
     expect(auth.signOut).toHaveBeenCalledTimes(1)
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
     expect(await tituloLogin()).toBeInTheDocument()
     expect(screen.queryByText(/ha expirado/)).not.toBeInTheDocument()
   })
 
-  it('si cerrar sesión falla, informa el error y conserva la pantalla', async () => {
+  it('cerrar sesión cancela la suscripción en tiempo real al desmontar la página', async () => {
+    const cancelar = vi.fn(() => Promise.resolve())
+    suscribirPedidos.mockReturnValueOnce(cancelar)
+    auth.signOut.mockImplementation(async () => {
+      estado.emitir('SIGNED_OUT', null)
+      return { error: null }
+    })
+    render(<App />)
+    await tituloSesion()
+
+    await clicCerrar()
+
+    expect(await tituloLogin()).toBeInTheDocument()
+    expect(cancelar).toHaveBeenCalled()
+  })
+
+  it('si falla la revocación en el servidor pero la sesión local ya se eliminó, cierra sin error ni aviso', async () => {
+    auth.signOut.mockImplementation(async () => {
+      estado.emitir('SIGNED_OUT', null)
+      return {
+        error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' },
+      }
+    })
+    render(<App />)
+    await tituloSesion()
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+
+    await clicCerrar()
+
+    expect(await tituloLogin()).toBeInTheDocument()
+    expect(screen.queryByText(/No se pudo cerrar la sesión/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/ha expirado/)).not.toBeInTheDocument()
+  })
+
+  it('si signOut falla sin emitir evento pero getSession ya no devuelve sesión, cierra como correcto', async () => {
+    auth.signOut.mockRejectedValue(new TypeError('Failed to fetch'))
+    render(<App />)
+    await tituloSesion()
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+
+    await clicCerrar()
+
+    expect(await tituloLogin()).toBeInTheDocument()
+    expect(screen.queryByText(/No se pudo cerrar la sesión/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/ha expirado/)).not.toBeInTheDocument()
+  })
+
+  it('si falla el cierre y la sesión local sigue presente, informa el error y conserva la pantalla', async () => {
     auth.signOut.mockResolvedValue({
       error: { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' },
     })
     render(<App />)
     await tituloSesion()
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
-    })
+    await clicCerrar()
 
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cerrar la sesión')
     expect(screen.getByRole('heading', { name: 'Pedidos' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeEnabled()
   })
-
   it('si la sesión expira, vuelve al login con un aviso', async () => {
     render(<App />)
     await tituloSesion()

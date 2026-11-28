@@ -16,6 +16,7 @@ vi.mock('../../hooks/useAuth.js', () => ({
   useAuth: () => ({ logout: simulado.logout, empleado: { id: 'usuario-1' }, sesionActiva: true }),
 }))
 vi.mock('../../services/pedidosService.js', () => ({
+  suscribirPedidos: vi.fn(() => () => Promise.resolve()),
   obtenerNegocioDelEmpleado: simulado.obtenerNegocioDelEmpleado,
   getPedidos: simulado.getPedidos,
   createPedido: simulado.createPedido,

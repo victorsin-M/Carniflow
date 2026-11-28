@@ -13,6 +13,7 @@ const simulado = vi.hoisted(() => ({
 
 vi.mock('./useAuth.js', () => ({ useAuth: () => simulado.auth }))
 vi.mock('../services/pedidosService.js', () => ({
+  suscribirPedidos: vi.fn(() => () => Promise.resolve()),
   obtenerNegocioDelEmpleado: simulado.obtenerNegocioDelEmpleado,
   getPedidos: simulado.getPedidos,
   createPedido: simulado.createPedido,
@@ -84,22 +85,29 @@ describe('usePedidos — carga inicial (tarea 6.1)', () => {
 
     expect(Object.keys(result.current).sort()).toEqual(
       [
+        'anunciosOmitidos',
         'cargando',
         'crearPedido',
+        'descartarAnunciosHasta',
+        'desconectado',
         'editarPedido',
         'errorCarga',
+        'errorResincronizacion',
         'etiquetaZona',
         'filtroEstado',
         'filtroZona',
         'marcarPreparado',
         'pedidos',
         'pedidosFiltrados',
+        'pedidosRemotosNuevos',
         'recargar',
+        'reintentarResincronizacion',
         'setFiltroEstado',
         'setFiltroZona',
         'setTextoBusqueda',
         'sinNegocio',
         'textoBusqueda',
+        'vistaActualizada',
         'zonas',
       ],
     )

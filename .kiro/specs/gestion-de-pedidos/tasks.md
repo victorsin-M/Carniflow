@@ -89,8 +89,8 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Esta instancia es la única que usarán `pedidosService.js` y `AuthContext.jsx`
     - _Requisitos: 9.4_
 
-- [ ] 4. Implementar `pedidosService.js`
-  - [ ] 4.1 Crear `src/services/pedidosService.js` — funciones de acceso a datos
+- [x] 4. Implementar `pedidosService.js`
+  - [x] 4.1 Crear `src/services/pedidosService.js` — funciones de acceso a datos
     - Estado: implementado. Incluye obtenerNegocioDelEmpleado, getPedidos, mapearDesdeSQL, createPedido, updatePedido, mensajeErrorConsulta, clasificarErrorGuardado, clasificarErrorEdicion, marcarPedidoPreparado, clasificarErrorPreparado y suscribirPedidos (pedidosService.realtime.test.js, 43 pruebas, con una propiedad de 100 casos). Pendiente de cerrar con la autorización de la usuaria.
     - `obtenerNegocioDelEmpleado()`: `supabase.from('empleados_negocios').select('negocio_id').maybeSingle()` sin filtrar por user_id (RLS limita a auth.uid(); UNIQUE (user_id)); PGRST116 se trata como error.
     - Los errores se traducen a mensajes definidos por la aplicación; el texto del servidor nunca se muestra.
@@ -125,7 +125,7 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - _Requisitos: 9.2, 9.3, 9.5, 9.6_
 
   - [x]* 4.3 Escribir prueba de propiedad: round-trip de serialización desde PostgreSQL
-    - **Propiedad 14: Round-trip de serialización desde PostgreSQL**
+    - **Property 14: Round-trip de serialización desde PostgreSQL**
     - **Valida: Requisito 9.6**
     - Generar objetos `row` arbitrarios que representen filas SQL (snake_case, incluyendo `importe: null` y numérico, campos opcionales vacíos y no vacíos)
     - Verificar que `mapearDesdeSQL(row)` produce un objeto con exactamente los campos camelCase esperados sin pérdida de datos: `NULL` SQL → `null` JS, `NUMERIC` → `number`, `TIMESTAMPTZ` → string ISO 8601 preservado
@@ -133,7 +133,7 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - _Requisitos: 9.6_
 
   - [ ]* 4.4 Escribir prueba de propiedad: aislamiento de datos entre negocios (mock RLS)
-    - **Propiedad 16: Aislamiento de datos entre Negocios**
+    - **Property 16: Aislamiento de datos entre Negocios**
     - **Valida: Requisitos 9.1, 9.3**
     - Generar pares arbitrarios de `negocioIdA` y `negocioIdB` distintos
     - Configurar el mock de Supabase para que `.eq('negocio_id', id)` filtre correctamente y solo devuelva filas del negocio solicitado
@@ -172,9 +172,9 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Botón de envío está deshabilitado mientras `cargando === true`
     - _Requisitos: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-- [ ] 6. Implementar el hook `usePedidos` (adaptado a Supabase + Realtime)
-  - [ ] 6.1 Crear `src/hooks/usePedidos.js` — inicialización async y estado base
-    - Estado: parcial. Implementado: pedidos, cargando, errorCarga, sinNegocio, recargar, filtroEstado, textoBusqueda, filtroZona, zonas; negocioId interno no expuesto; respuestas tardías descartadas al cerrar sesión o cambiar de usuario. Pendiente: desconectado (Realtime), que vendrá de `onEstado` de `suscribirPedidos`.
+- [x] 6. Implementar el hook `usePedidos` (adaptado a Supabase + Realtime)
+  - [x] 6.1 Crear `src/hooks/usePedidos.js` — inicialización async y estado base
+    - Estado: implementado, pendiente de revisión de la usuaria. Incluye pedidos, cargando, errorCarga, sinNegocio, recargar, filtroEstado, textoBusqueda, filtroZona, zonas; negocioId interno no expuesto; respuestas tardías descartadas al cerrar sesión o cambiar de usuario, y también al cerrar sesión y volver a entrar con el mismo usuario (identificador de generación de sesión: toda respuesta asíncrona de una sesión anterior se ignora). La recarga (`recargar()`) reaplica sobre su respuesta los eventos Realtime y resultados locales recibidos mientras estaba en vuelo y no pisa pedidos con una operación en curso. Realtime añade `desconectado` (de `onEstado`), `vistaActualizada`, `errorResincronizacion`, `pedidosRemotosNuevos` (`Array<{ secuencia, pedido }>`, máximo 20) y `descartarAnunciosHasta(secuencia)`.
     - Al montar, llamar `pedidosService.getPedidos(negocioId)` de forma async para cargar pedidos del negocio del empleado autenticado
     - Obtener negocioId con pedidosService.obtenerNegocioDelEmpleado() (RLS limita la consulta a la membresía propia; no se usa auth.uid() en JavaScript ni user_metadata).
     - Si la carga devuelve `error`, exponer el mensaje en `errorCarga` y dejar `pedidos` como array vacío
@@ -230,18 +230,20 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
       - Al tener éxito reemplaza el pedido en su misma posición y devuelve `{ ok: true, pedido }`.
     - _Requisitos: 6.1, 6.2, 6.7, 6.8, 6.10, 7.3, 7.4, 7.5, 7.8_
 
-  - [ ] 6.5 Implementar suscripción Realtime en `usePedidos`
+  - [x] 6.5 Implementar suscripción Realtime en `usePedidos`
+    - Estado: implementado en `usePedidos.js` y probado en `usePedidos.realtime.test.jsx`; pendiente de revisión de la usuaria. Los eventos aplazados se reconcilian con una resincronización (no se aplican directamente). Aislamiento por generación de sesión (también con el mismo usuario), eventos durante `recargar()` reaplicados, `vistaActualizada` false con cualquier trabajo pendiente, consultas con número de secuencia (una respuesta antigua no se aplica sobre una posterior), reintentos de resincronización con espera creciente (`ESPERAS_REINTENTO_MS` = 1 s, 2 s, 4 s; máximo 3 reintentos, cancelables) y anuncios en cola sin duplicados. Sigue pendiente el banner en `PedidosPage` (12.1) y la comprobación con dos sesiones reales.
     - Efecto sobre `[idUsuario, negocioId]` que llama `pedidosService.suscribirPedidos(negocioId, { onInsert, onUpdate, onEstado })`; el cleanup llama `cancelar()`; se ignoran los eventos de una sesión anterior
     - A: resincronización silenciosa (sin `cargando`) tras la primera suscripción y tras cada reconexión (`reconexion: true`)
     - C: INSERT por `id`: si existe, se reemplaza; si no, se inserta según `fechaHora` conservando el orden de la lista
     - UPDATE reemplaza por `id` en su posición; D: un `id` desconocido dispara una resincronización con antirrebote y una sola consulta en vuelo
-    - B: los eventos de un pedido con una operación en curso (editar o marcar) no se descartan: se aplazan y, al terminar la operación, se reconcilian o se resincroniza. Las respuestas de consultas antiguas no pisan eventos más recientes (número de secuencia). El versionado (`actualizado_en`) queda para una futura migración; no se modifica la base ahora
-    - E: exponer lo necesario para anunciar de forma accesible los pedidos nuevos remotos, sin duplicados y nunca durante la carga inicial o una resincronización
+    - B: los eventos de un pedido con una operación en curso (editar o marcar) no se descartan: se aplazan y, al terminar la operación, se reconcilian o se resincroniza. Una respuesta de resincronización o de recarga no pisa un pedido con operación en curso (conserva su versión local y se reconcilia al terminar). Las respuestas de consultas antiguas no pisan eventos más recientes ni consultas posteriores ya aplicadas (número de secuencia de consulta). El versionado (`actualizado_en`) queda para una futura migración; no se modifica la base ahora
+    - E: exponer lo necesario para anunciar de forma accesible los pedidos nuevos remotos, sin duplicados y nunca durante la carga inicial o una resincronización: `pedidosRemotosNuevos` (cola de `{ secuencia, pedido }`, últimos 20) y `descartarAnunciosHasta(secuencia)` (estable)
+    - Si una resincronización falla, se reintenta con esperas de `ESPERAS_REINTENTO_MS` (máximo 3 reintentos, sin reintentos simultáneos, cancelados al cambiar de sesión o desmontar); agotados, queda `errorResincronizacion` y `vistaActualizada = false` hasta la siguiente reconexión, evento que requiera resincronizar o `recargar()` exitoso
     - `desconectado` según `onEstado`
     - _Requisitos: 10.1, 10.2, 10.3, 10.4, 10.5_
 
-  - [ ]* 6.6 Escribir pruebas de ejemplo para `usePedidos`
-    - Estado: parcial. Cubierto: carga inicial, creación y edición (usePedidos.test.jsx, usePedidos.crear.test.jsx, usePedidos.editar.test.jsx). `marcarPreparado` cubierto (usePedidos.preparado.test.jsx). El filtro de estado está cubierto (usePedidos.filtro.test.jsx, 37 pruebas; usePedidos.filtro.sesion.test.jsx, 12). La búsqueda está cubierta (usePedidos.busqueda.test.jsx, 40 pruebas). La zona está cubierta (usePedidos.zona.test.jsx, 24 pruebas). Pendiente: Realtime.
+  - [x]* 6.6 Escribir pruebas de ejemplo para `usePedidos`
+    - Estado: parcial. Cubierto: carga inicial, creación y edición (usePedidos.test.jsx, usePedidos.crear.test.jsx, usePedidos.editar.test.jsx). `marcarPreparado` cubierto (usePedidos.preparado.test.jsx). El filtro de estado está cubierto (usePedidos.filtro.test.jsx, 37 pruebas; usePedidos.filtro.sesion.test.jsx, 12). La búsqueda está cubierta (usePedidos.busqueda.test.jsx, 40 pruebas). La zona está cubierta (usePedidos.zona.test.jsx, 24 pruebas). Realtime: implementado en `usePedidos.realtime.test.jsx` (36 pruebas, incluida la Propiedad 18); pendiente de revisión de la usuaria.
     - Incluida en el alcance (decisión de la usuaria: CarniFlow Integral).
     - Carga inicial llama a `getPedidos(negocioId)` y popula el estado interno
     - Error de red en carga inicial expone `errorCarga` no nulo y lista vacía
@@ -255,14 +257,20 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Recibir evento Realtime UPDATE reemplaza el pedido en su posición sin reiniciar filtros
     - Un UPDATE de un `id` desconocido resincroniza una sola vez
     - Un evento de un pedido con una operación en curso se aplaza y se reconcilia al terminar
-    - Una respuesta antigua de consulta no pisa un evento más nuevo
+    - Una respuesta antigua de consulta no pisa un evento más nuevo ni una consulta posterior (fuera de orden)
+    - Una respuesta de resincronización o de recarga no pisa un pedido con operación en curso
+    - Aislamiento de sesión: tras cerrar sesión y volver a entrar con el mismo usuario, las respuestas antiguas (resincronización, creación, edición) no tocan la lista ni anuncian
+    - Los eventos recibidos durante `recargar()` se reaplican sobre su respuesta
+    - `vistaActualizada` es false con antirrebote, recarga en vuelo o eventos aplazados
+    - Reintentos de resincronización: esperas crecientes, límite, cancelación y limpieza del error
+    - Varios INSERT seguidos no pierden anuncios (sin duplicados, máximo 20, reinicio por sesión)
     - Resincronización silenciosa al conectar y al reconectar
     - `desconectado` según `onEstado` (`desconectado` → `true`, `conectado` → `false`)
     - Al desmontar, se llama a `cancelar()`
     - _Requisitos: 1.7, 1.8, 3.2, 4.2, 4.4, 4.5, 6.2, 7.4, 9.2, 10.1, 10.3, 10.4, 10.5_
 
   - [ ]* 6.7 Escribir prueba de propiedad: folio único e incremental (mock del RPC)
-    - **Propiedad 2: Folio único, incremental y no reutilizable por Negocio**
+    - **Property 2: Folio único, incremental y no reutilizable por Negocio**
     - **Valida: Requisitos 1.6, 9.5**
     - Generar secuencias de N creaciones arbitrarias (1–20 pedidos) con mock del RPC `crear_pedido` que incrementa un contador en memoria
     - Verificar que todos los folios devueltos por el servicio son distintos
@@ -271,7 +279,7 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Ejecutar con mínimo 100 iteraciones
 
   - [x]* 6.8 Escribir prueba de propiedad: filtrado combinado acumulativo
-    - **Propiedad 9: Filtrado combinado acumulativo**
+    - **Property 9: Filtrado combinado acumulativo**
     - **Valida: Requisitos 4.2, 4.4, 4.5, 5.2, 5.3, 5.4, 5.5**
     - Estado: completo. Propiedad verificada para zona, estado y búsqueda: filtrosPedido.zona.test.js (los tres filtros en sus 6 órdenes dan la intersección, 100 casos, y cada zona contra un oráculo independiente), filtrosPedido.busqueda.test.js, filtrosPedido.test.js y usePedidos.zona.test.jsx.
     - Generar listas arbitrarias de pedidos y combinaciones arbitrarias de `textoBusqueda`, `filtroZona`, `filtroEstado`
@@ -280,14 +288,14 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Ejecutar con mínimo 100 iteraciones
 
   - [ ]* 6.9 Escribir prueba de propiedad: ordenamiento más reciente primero
-    - **Propiedad 7: Ordenamiento más reciente primero**
+    - **Property 7: Ordenamiento más reciente primero**
     - **Valida: Requisito 3.2**
     - Generar listas de pedidos con timestamps arbitrarios (incluyendo iguales, invertidos y desordenados)
     - Verificar que para todo índice i: `new Date(pedidos[i].fechaHora) >= new Date(pedidos[i+1].fechaHora)`
     - Ejecutar con mínimo 100 iteraciones
 
   - [ ]* 6.10 Escribir prueba de propiedad: incorporación inmediata al estado tras guardar
-    - **Propiedad 3: Incorporación inmediata al estado general tras guardar**
+    - **Property 3: Incorporación inmediata al estado general tras guardar**
     - **Valida: Requisitos 1.7, 1.8, 3.3**
     - Estado: pendiente. Crear con búsqueda o filtro activos está cubierto con pruebas de ejemplo (usePedidos.busqueda.test.jsx, PedidosPage.busqueda.test.jsx). El mensaje genérico con zona activa está cubierto por pruebas de ejemplo (PedidosPage.zona.test.jsx). Sigue faltando la prueba de propiedad.
     - Generar pedidos válidos arbitrarios y combinaciones de filtros activos
@@ -295,9 +303,10 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Verificar que el pedido aparece en `pedidosFiltrados` si y solo si cumple los filtros activos
     - Ejecutar con mínimo 100 iteraciones
 
-  - [ ]* 6.11 Escribir prueba de propiedad: filtros preservados al recibir evento Realtime
-    - **Propiedad 18: Filtros preservados al recibir actualización Realtime**
+  - [x]* 6.11 Escribir prueba de propiedad: filtros preservados al recibir evento Realtime
+    - **Property 18: Filtros preservados al recibir actualización Realtime**
     - **Valida: Requisito 10.3**
+    - Estado: implementado (100 casos con fast-check en `usePedidos.realtime.test.jsx`, bloque "Propiedad 18"); pendiente de revisión de la usuaria. Resultado de la última ejecución: pasa (100 casos).
     - Incluida en el alcance (decisión de la usuaria: CarniFlow Integral).
     - Los eventos se generan invocando los callbacks de un mock de `suscribirPedidos`.
     - Generar estados arbitrarios de filtros activos y eventos Realtime arbitrarios (INSERT y UPDATE)
@@ -368,7 +377,7 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - _Requisitos: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 7.2_
 
   - [ ]* 8.4 Escribir prueba de propiedad: visibilidad condicional de campos por tipo de entrega
-    - **Propiedad 1: Visibilidad condicional de campos por tipo de entrega**
+    - **Property 1: Visibilidad condicional de campos por tipo de entrega**
     - **Valida: Requisitos 1.2, 1.3, 2.2, 2.3**
     - Estado: parcial. validacionPedido.test.js prueba la propiedad sobre las reglas (100 iteraciones); falta la comprobación sobre el DOM en cada iteración.
     - Generar estados arbitrarios del formulario con `tipoEntrega` aleatorio
@@ -377,7 +386,7 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Ejecutar con mínimo 100 iteraciones
 
   - [ ]* 8.5 Escribir prueba de propiedad: validación on-submit con revalidación on-change
-    - **Propiedad 5: Validación on-submit con revalidación on-change y botón deshabilitado con errores activos**
+    - **Property 5: Validación on-submit con revalidación on-change y botón deshabilitado con errores activos**
     - **Valida: Requisitos 2.1, 2.5, 2.6**
     - Generar estados arbitrarios del formulario antes del primer intento de guardar
     - Verificar que no se muestran errores antes de pulsar Guardar
@@ -386,7 +395,7 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Ejecutar con mínimo 100 iteraciones
 
   - [x]* 8.6 Escribir prueba de propiedad: rechazo de importes inválidos
-    - **Propiedad 6: Rechazo de importe con valor no válido**
+    - **Property 6: Rechazo de importe con valor no válido**
     - **Valida: Requisito 2.4**
     - Generar valores arbitrarios para el campo importe que no sean cadena vacía ni número > 0 (`0`, negativos, strings no numéricos, espacios)
     - Verificar que la función `validar` produce error en ese campo para cada uno
@@ -394,21 +403,21 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Ejecutar con mínimo 100 iteraciones
 
   - [x]* 8.7 Escribir prueba de propiedad: datos inválidos nunca se persisten
-    - **Propiedad 4: Datos inválidos nunca se envían a Supabase**
+    - **Property 4: Datos inválidos nunca se envían a Supabase**
     - **Valida: Requisitos 2.1, 2.2, 2.4**
     - Generar estados arbitrarios del formulario con al menos un campo inválido
     - Verificar que `onGuardar` nunca es llamado y que `pedidosService` (mockeado) no recibe ninguna invocación
     - Ejecutar con mínimo 100 iteraciones
 
   - [x]* 8.8 Escribir prueba de propiedad: carga del formulario en modo edición
-    - **Propiedad 12: Carga del formulario en modo edición**
+    - **Property 12: Carga del formulario en modo edición**
     - **Valida: Requisito 7.2**
     - Estado: cubierto en PedidoFormPanel.editar.test.jsx (propiedad de 100 casos, incluida la forma de pago).
     - Generar pedidos arbitrarios con `estado === 'pendiente'`
     - Verificar que al inicializar `PedidoFormPanel` con ese pedido, cada campo contiene exactamente el valor del pedido original
     - Ejecutar con mínimo 100 iteraciones
 
-- [ ] 9. Punto de control — lógica de negocio
+- [x] 9. Punto de control — lógica de negocio
   - Asegurarse de que todas las pruebas de las tareas 4, 5, 6, 7 y 8 pasan. Preguntar al usuario si hay dudas antes de continuar con la capa de presentación.
 
 - [x] 10. Implementar componentes de lista
@@ -439,14 +448,14 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - _Requisitos: 3.1, 3.4, 4.3, 5.6, 6.1, 6.3, 7.1, 7.5_
 
   - [ ]* 10.4 Escribir prueba de propiedad: mensaje informativo cuando la lista filtrada está vacía
-    - **Propiedad 8: Mensaje informativo cuando la lista filtrada está vacía**
+    - **Property 8: Mensaje informativo cuando la lista filtrada está vacía**
     - **Valida: Requisitos 3.4, 4.3, 5.6**
     - Estado: pendiente. Los mensajes de lista vacía del filtro de estado están cubiertos por pruebas de ejemplo (PedidosPage.filtro.test.jsx y PedidosPage.filtro.casos.test.jsx). Los mensajes de búsqueda sin coincidencias también están cubiertos por pruebas de ejemplo (PedidosPage.busqueda.test.jsx); falta la prueba de propiedad.
     - Para cualquier combinación de filtros que produzca `pedidos.length === 0`, verificar que `PedidosTable` renderiza exactamente uno de los dos mensajes informativos (nunca ambos, nunca ninguno)
     - Ejecutar con mínimo 100 iteraciones
 
   - [ ]* 10.5 Escribir prueba de propiedad: acciones disponibles según estado del pedido
-    - **Propiedad 11: Acciones disponibles según estado del pedido**
+    - **Property 11: Acciones disponibles según estado del pedido**
     - **Valida: Requisitos 6.1, 7.1, 7.5**
     - Estado: pendiente. El comportamiento está implementado y cubierto por pruebas de ejemplo; falta la prueba de propiedad específica.
     - Generar pedidos con estado arbitrario
@@ -465,15 +474,17 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Cubierto por pruebas: `PedidosPage.busqueda.test.jsx`, `PedidosPage.filtro.test.jsx` y `PedidosPage.zona.test.jsx`, entre otras.
     - _Requisitos: 4.1, 4.4, 4.8, 5.1, 5.2, 5.3, 5.5, 5.7, 5.13, 5.15_
 
-- [ ] 12. Implementar `PedidosPage`
-  - [ ] 12.1 Crear `src/components/pedidos/PedidosPage.jsx`
-    - Estado: parcial. Implementado: lista, creación y edición (abrir solo pedidos pendientes, panel con `key` por pedido, confirmación "Pedido #XXXX actualizado.", foco restaurado al botón Editar del pedido, a "Nuevo pedido" o al título; remontaje al cambiar de usuario; "Marcar preparado": confirmación en la fila, una sola visible, bloqueo de doble clic, mensaje "Pedido #XXXX marcado como preparado.", alerta de error sin afirmar éxito, sin reintentos automáticos, foco al mensaje tras el éxito (sin quitar el foco si el empleado está en otro control) y al botón "Marcar preparado" tras cancelar o error). Filtro por estado: la tabla muestra `pedidosFiltrados`; el filtro y la búsqueda se ocultan en la primera carga, con error y sin carnicería, y siguen visibles durante las recargas (decisión I); mensajes de lista vacía por estado; cambiar de filtro cierra la confirmación no procesada sin interrumpir marcados en curso y lleva el foco a la opción elegida si la confirmación enfocada desaparece; aviso al crear con Preparados, que se retira al cambiar de filtro; reinicio a Todos al cambiar de usuario. Búsqueda: mensajes de búsqueda sin coincidencias según el estado; escribir cierra la confirmación no procesada sin interrumpir marcados en curso ni mover el foco; avisos al crear o editar un pedido oculto por la búsqueda o el filtro, retirados al cambiarlos; anuncio del número de resultados en una región `aria-live="polite"` tras 500 ms, vacío con 0 resultados. Filtro por zona: selector junto a búsqueda y estado; visible durante las recargas; cambiar la zona cierra la confirmación no procesada sin interrumpir marcados en curso; mensaje genérico de filtros combinados; avisos de pedido oculto por la zona al crear o editar, retirados al cambiar un filtro; anuncio de resultados también al cambiar la zona; reinicio a "Todas las zonas" al cambiar de usuario. Pendiente: aviso de desconexión Realtime y anuncio accesible de pedidos nuevos remotos (decisión E).
+- [x] 12. Implementar `PedidosPage`
+  - [x] 12.1 Crear `src/components/pedidos/PedidosPage.jsx`
+    - Estado: implementado, pendiente de revisión de la usuaria. Implementado: lista, creación y edición (abrir solo pedidos pendientes, panel con `key` por pedido, confirmación "Pedido #XXXX actualizado.", foco restaurado al botón Editar del pedido, a "Nuevo pedido" o al título; remontaje al cambiar de usuario; "Marcar preparado": confirmación en la fila, una sola visible, bloqueo de doble clic, mensaje "Pedido #XXXX marcado como preparado.", alerta de error sin afirmar éxito, sin reintentos automáticos, foco al mensaje tras el éxito (sin quitar el foco si el empleado está en otro control) y al botón "Marcar preparado" tras cancelar o error). Filtro por estado: la tabla muestra `pedidosFiltrados`; el filtro y la búsqueda se ocultan en la primera carga, con error y sin carnicería, y siguen visibles durante las recargas (decisión I); mensajes de lista vacía por estado; cambiar de filtro cierra la confirmación no procesada sin interrumpir marcados en curso y lleva el foco a la opción elegida si la confirmación enfocada desaparece; aviso al crear con Preparados, que se retira al cambiar de filtro; reinicio a Todos al cambiar de usuario. Búsqueda: mensajes de búsqueda sin coincidencias según el estado; escribir cierra la confirmación no procesada sin interrumpir marcados en curso ni mover el foco; avisos al crear o editar un pedido oculto por la búsqueda o el filtro, retirados al cambiarlos; anuncio del número de resultados en una región `aria-live="polite"` tras 500 ms, vacío con 0 resultados. Filtro por zona: selector junto a búsqueda y estado; visible durante las recargas; cambiar la zona cierra la confirmación no procesada sin interrumpir marcados en curso; mensaje genérico de filtros combinados; avisos de pedido oculto por la zona al crear o editar, retirados al cambiar un filtro; anuncio de resultados también al cambiar la zona; reinicio a "Todas las zonas" al cambiar de usuario. Realtime (parte final de 12.1, probada en `PedidosPage.realtime.test.jsx`, 30 pruebas): componente `EstadoConexion` con cuatro situaciones distintas (conexión perdida con el texto exacto "Sin conexión en tiempo real. Los datos pueden no estar actualizados."; resincronización en curso; error tras agotar los reintentos con alerta y "Reintentar" que no vacía la lista; confirmación breve de conexión recuperada, que no aparece en la primera conexión ni se repite); anuncio agrupado de pedidos nuevos de otros empleados en una región `aria-live="polite"` propia (decisión E: "Nuevo pedido #0012 de Ana.", "3 pedidos nuevos: #0012, #0013 y #0014.", "N pedidos nuevos." con el total real aunque la cola se desborde); foco que no cae en `body` cuando un cambio remoto retira o modifica la fila enfocada; confirmación "Marcar preparado" cerrada con aviso si el pedido cambia por otro empleado; panel de edición que bloquea el guardado (con lo escrito conservado) si el pedido pasa a preparado y avisa sin sobrescribir si solo cambian sus datos; y `crearPedido` con la sesión cambiada ignorado en silencio. Añadidos mínimos en `usePedidos`: `anunciosOmitidos`, `reintentarResincronizacion` y `{ ok: true, sesionCambiada: true }` en `crearPedido`. Aviso visible de pedidos nuevos remotos. Pruebas manuales con dos sesiones aprobadas por la usuaria (9/9 pruebas, 64/64 comprobaciones). Cerrada con autorización de la usuaria.
+    - La viñeta `PedidosToolbar` está cubierta por `BusquedaPedidos`, `FiltroEstado` y `FiltroZona` (tarea 11.1, decisión de la usuaria); el botón de cerrar sesión está en el encabezado de la página.
     - La página ya incluye: botón "Nuevo pedido" (solo si hay carnicería y la lista cargó), panel de creación y de edición, confirmaciones "Pedido #XXXX registrado." y "Pedido #XXXX actualizado.", aviso de cuenta sin carnicería y error de carga con "Reintentar".
     - Instanciar `usePedidos()` y `useAuth()` y distribuir estado y acciones a los hijos
     - Estado local: `panelAbierto: boolean`, `pedidoEnEdicion: Pedido | null`
     - Si `errorCarga` no es `null`, renderizar un banner de error visible con el mensaje (por encima de la lista, sin ocultarla)
     - Si `desconectado === true`, renderizar banner de advertencia: `"Sin conexión en tiempo real. Los datos pueden no estar actualizados."`; ocultarlo automáticamente cuando `desconectado` vuelve a `false`; el banner no bloquea el trabajo
     - Decisión E: anunciar en una región `aria-live="polite"` los pedidos nuevos recibidos de otro empleado, sin duplicados y nunca durante la carga inicial o una resincronización
+    - Aviso visible de pedidos nuevos remotos (`data-aviso-pedidos-remotos`): debajo de búsqueda y filtros, con el mismo texto que la región `sr-only`, agrupación de 500 ms, retiro a los 8 s, `aria-hidden="true"`, sin foco ni botón de cerrar, y limpieza al cambiar de sesión. Mejora pendiente no implementada (decisión de la usuaria): anunciar los pedidos recuperados por resincronización tras una desconexión
     - Renderizar `PedidosToolbar` con props de búsqueda/filtros y `onNuevoPedido`
     - Renderizar `PedidosTable` con `pedidosFiltrados`, `onEditar` y `onMarcarPreparado`; calcular `hayFiltrosActivos` como `textoBusqueda !== '' || filtroZona !== '' || filtroEstado !== ''`
     - Renderizar `PedidoFormPanel` condicionalmente cuando `panelAbierto === true`, posicionado como panel lateral derecho superpuesto sobre la tabla
@@ -482,19 +493,20 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - `onGuardar(datos)`: llamar `crearPedido(datos)` o `editarPedido(id, datos)` según `pedidoEnEdicion`; si la acción devuelve `{ ok: true }`, cerrar el panel; si devuelve `{ ok: false }`, mantener el panel abierto y mostrar el error
     - `onCancelar`: establecer `panelAbierto = false`
     - Incluir botón de cerrar sesión que llama a `useAuth().logout()`
-    - _Requisitos: 1.7, 1.8, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.2, 6.5, 6.8, 6.9, 6.10, 7.1, 7.2, 7.3, 7.4, 10.4, 10.5_
+    - _Requisitos: 1.7, 1.8, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.2, 6.5, 6.8, 6.9, 6.10, 7.1, 7.2, 7.3, 7.4, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10_
 
-  - [ ]* 12.2 Escribir prueba de propiedad: inmutabilidad de metadatos al editar
-    - **Propiedad 13: Inmutabilidad de metadatos al editar**
+  - [x]* 12.2 Escribir prueba de propiedad: inmutabilidad de metadatos al editar
+    - **Property 13: Inmutabilidad de metadatos al editar**
     - **Valida: Requisito 7.4**
     - Incluida en el alcance (decisión de la usuaria: CarniFlow Integral).
-    - Nota: la inmutabilidad la garantiza `editar_pedido` (solo actualiza los 9 campos) y el servicio no envía esos campos; la prueba de propiedad específica sigue pendiente.
+    - Estado: completo; aprobado por la usuaria. Prueba en `src/hooks/usePedidos.editar.propiedad.test.jsx` (100 casos con fast-check; resultado: pasa). Usa el hook y el servicio reales con una RPC `editar_pedido` simulada con la semántica de la función SQL. Para listas y datos de edición arbitrarios (con claves extra `id`, `folio`, `fechaHora`, `estado`, `negocioId`) comprueba que la RPC solo recibe el id y los 9 campos de datos, y que tras `editarPedido` se conservan `id`, `folio`, `fechaHora`, `estado` y `negocioId`, los datos cambian y el resto de la lista no.
+    - Nota: la inmutabilidad la garantiza `editar_pedido` (solo actualiza los 9 campos) y el servicio no envía esos campos; la propiedad específica ya está cubierta por esta prueba.
     - Generar pedidos arbitrarios y datos de edición arbitrarios
     - Verificar que tras `editarPedido`, los campos `id`, `folio`, `fechaHora` y `estado` no cambian
     - Ejecutar con mínimo 100 iteraciones
 
   - [x]* 12.3 Escribir prueba de propiedad: transición de estado pendiente → preparado
-    - **Propiedad 10: Transición de estado pendiente → preparado**
+    - **Property 10: Transición de estado pendiente → preparado**
     - **Valida: Requisito 6.2**
     - Generar pedidos arbitrarios con `estado === 'pendiente'`
     - Verificar que tras `marcarPreparado(id)` exitoso, el pedido en la lista interna tiene `estado === 'preparado'`
@@ -513,8 +525,14 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
     - Verificar que los estilos globales de `index.css` y el fondo crema `#F7F3ED` se aplican correctamente
     - _Requisitos: 1.1, 3.1, 3.4, 8.1, 8.2, 8.4, 8.6_
 
-- [ ] 14. Punto de control final
+- [x] 14. Punto de control final
   - Asegurarse de que todas las pruebas pasan con `npm run test`. Revisar que los estilos, el flujo de autenticación y la persistencia en Supabase funcionan correctamente. Preguntar al usuario si hay dudas o ajustes antes de dar el módulo por completo.
+  - Estado: completo; validado manualmente por la usuaria. Decisiones de la usuaria: tareas opcionales 4.4, 6.7, 6.9, 6.10, 8.4, 8.5, 10.4 y 10.5 aplazadas y abiertas; validación de aislamiento entre negocios obligatoria antes del despliegue (aunque 4.4 sea opcional); NVDA y Safari aplazados a la etapa de accesibilidad y compatibilidad; cierre de sesión local implementado y validado manualmente; bloque C (estilos) validado manualmente (16/16); bloque D (diseño responsivo) validado manualmente (19/19).
+  - Resumen del checkpoint 14 (confirmado por la usuaria): bloque A 7/7, bloque B 7/7, detección de conectividad 63/63, prevención de traducción 27/27, bloque C (estilos) 16/16, bloque D (diseño responsivo) 19/19; total 139/139 comprobaciones distintas (regresión del bloque D, 27/27, aparte y sin sumar). Automatizadas: 1031/1031 pruebas en 43 archivos, lint sin errores ni avisos, build sin errores.
+  - Limitaciones: la independencia de conectividad entre sesiones no demuestra el aislamiento de datos entre negocios (obligatorio antes del despliegue); la ausencia de solicitudes HTTP sin red se comprobó con Fetch/XHR en DevTools; las resincronizaciones concurrentes están respaldadas por pruebas automatizadas, no por las manuales; `navigator.onLine` no garantiza acceso a Internet; la protección contra traducción no resiste cualquier modificación externa del DOM; en Opera GX no se confirmó un traductor integrado; NVDA y Safari siguen pendientes.
+  - Resultados de la revisión manual final: bloque A aprobado 7/7; bloque B aprobado 7/7; incidencia de detección con "Offline" de DevTools (en Opera GX y Edge el aviso no apareció tras 60 s) diagnosticada: la detección dependía solo del latido del canal; detección complementaria por el navegador (`navigator.onLine`, eventos `offline` y `online`) implementada en `usePedidos` (Requisito 10.11 y 10.12) y validada manualmente (7 pruebas, 63/63: detección inmediata 5/5, espera sin red 5/5, recuperación 7/7, cambios rápidos 7/7, Opera GX 10/10, Edge 10/10, Wi-Fi real 9/9, independencia entre sesiones 10/10); bloques C (estilos) y D (diseño responsivo) pendientes en ese momento (bloque C validado después, 16/16; bloque D validado después, 19/19).
+  - Incidencia de diseño responsivo (bloque D, D4/D5): en móvil la página se desbordaba horizontalmente; medido por la usuaria en Chrome a 390 × 844: filtro Preparados 649/390 (259 px de desbordamiento), Pendientes 390/390. Causa: el sr-only absoluto de PedidoRow sin ancestro posicionado dentro del contenedor overflow-x-auto de PedidosTable. Corrección: `relative` en ese contenedor; 2 pruebas nuevas en PedidosTable.test.jsx (1031/1031 en 43 archivos) y mutación detectada. Resuelta y validada manualmente: bloque D 19/19; regresión R1 9/9 (lista a 390, 360 y 320 px), R2 6/6 (formulario a 320 × 640, 360 × 800 y 1366 × 768), R3 6/6 (escritorio a 1366 × 768, 1280 × 800 y 1024 × 768) y R4 6/6 (27/27, repeticiones sin sumar al total). La corrección con `relative` bastó: no se necesita `flex-wrap` ni modificar `PedidoFormPanel.jsx`.
+  - Incidencia de traducción automática: en Chrome con la traducción activa, al cambiar el filtro de estado aparecía `NotFoundError` en `FiltroEstado.jsx:54` (sin traducción, en incógnito, Edge y Opera GX funcionaba). Corrección preventiva: `lang="es"`, `translate="no"`, meta `google` `notranslate` y título `CarniFlow` en `index.html`, y la etiqueta del filtro en un `<span>` estable. Validada manualmente: Chrome normal 9/9, Microsoft Edge 9/9 y Opera GX 9/9 (27/27); no se reprodujo la incidencia original en las condiciones probadas.
 
 ## Notes
 
@@ -549,6 +567,16 @@ Implementación del módulo **Gestión de Pedidos** de CarniFlow siguiendo una a
 - Pendientes fuera de las tareas: migración nueva para reproducir los privilegios reales de Supabase (requisito 9.7); `crearPedido` devuelve `ok: true` si la sesión cambia mientras guarda; `crear_pedido` (002) es menos estricta que `editar_pedido`; filtrar por día o paginar la lista; eliminar `SesionIniciada.jsx`, que ya no se usa; al implementar Realtime descartar el INSERT duplicado del pedido recién creado por id.
 - Verificación de Realtime en la base (tarea 2.3): diagnósticos previos D1–D9 y P1–P3 y verificaciones V1–V5 correctos, ejecutados manualmente en Supabase. Estado real de permisos: `anon` no tiene privilegios de tabla ni SELECT por columna sobre `pedidos`, y no puede ejecutar `negocio_del_empleado()`. Esto corrige la nota anterior según la cual `anon` conservaba SELECT. El repositorio todavía no reproduce esos privilegios (requisito 9.7). Endurecimientos pendientes: migración de reproducibilidad de privilegios, `search_path = ''` en `negocio_del_empleado()` (hoy `public, pg_temp`) y endurecimiento de `crear_pedido`.
 - Verificación de la tarea 4.1 (suscribirPedidos): 928 pruebas automáticas aprobadas en 38 archivos (43 del servicio Realtime), `npm run lint` sin errores ni avisos y `npm run build` sin errores. Pruebas de mutación detectadas: sin comprobación tras cancelar, sin comprobación de negocio_id, nombre de canal fijo y cancelar no idempotente. Falta la prueba con dos sesiones reales.
+- Pruebas manuales de Realtime con dos sesiones (ejecutadas; resultados abajo): misma cuenta en Chrome (sesión A) y Edge (sesión B), decisión de la usuaria; sin cambios en Supabase, usuarios ni membresías. Pedidos de prueba con cliente "Prueba RT NN"; #0001 y #0002 no se modifican. Hallazgo documentado (resuelto con `signOut({ scope: 'local' })`, decisión de la usuaria): `cerrarSesion` llama a `supabase.auth.signOut()` sin opciones y supabase-js 2.119 usa por defecto el alcance global, que revoca la sesión del mismo usuario en todos los navegadores; con la misma cuenta en dos navegadores, cerrar sesión en uno termina también la otra sesión al renovar su token. Resuelto: `logout()` usa `signOut({ scope: 'local' })`.
+- Resultado final de las pruebas manuales de Realtime (Chrome/Opera GX y Edge, misma cuenta): 9/9 pruebas principales aprobadas por la usuaria y 64/64 comprobaciones (incluye prueba 8, notificaciones de pedidos nuevos, 8/8, y prueba 9, cierre y reinicio de sesión, 8/8). Pedidos #0001 y #0002 sin modificar. Validaciones manuales pendientes (NO validadas): aislamiento entre negocios distintos y entre empleados con cuentas distintas; lectura efectiva con NVDA y Safari; agrupación de pedidos simultáneos (solo pruebas automáticas); agotamiento de reintentos de resincronización; cambio de sesión durante una operación en curso; edición concurrente con cambios remotos de datos; cierre de sesión local (`signOut({ scope: 'local' })`: validado después en el checkpoint 14, bloques A y B, 7/7 cada uno). Riesgos técnicos que siguen: sin versionado (`actualizado_en`), prueba automática inestable aplazada, requisito 9.7, `search_path` de `negocio_del_empleado`, endurecimiento de `crear_pedido` y columna Zona "Tienda". Historial: la prueba 1–7 aprobada por la usuaria (48 de 48 comprobaciones) y la prueba 8 mostró que el anuncio de pedidos nuevos solo existía para lectores de pantalla; se añadió el aviso visible (Requisito 10.6–10.10), verificado con 1011 de 1011 pruebas en 41 archivos, lint sin errores ni avisos y build sin errores; la prueba 8 se repitió con Prueba RT 07 (folio #0010, creada desde Edge, aviso visible y región ARIA con el mismo texto, sin duplicados) y la prueba 9 de cierre de sesión se aprobó. Mejora pendiente, no implementada por decisión de la usuaria: anunciar los pedidos recuperados por resincronización tras una desconexión.
+- Detección complementaria de desconexión por el navegador (Requisito 10.11 y 10.12): diagnóstico: en la revisión manual con "Offline" de DevTools el aviso tardó o no apareció (Opera GX y Edge, 60 s), porque dependía solo del latido del canal (cada 25 s); la causa exacta del retraso no se confirmó. Corrección: `usePedidos` combina el canal con `navigator.onLine` y los eventos `offline`/`online` (aviso inmediato, sin consultas ni reintentos sin red, recuperada solo con canal conectado, red y resincronización correcta), con limpieza de listeners; `pedidosService.js` y las dependencias no cambian. Verificación: 1027 de 1027 pruebas en 41 archivos (13 nuevas: 11 del hook y 2 de la página), lint sin errores ni avisos, build sin errores y 5 mutaciones focalizadas detectadas, con restauración verificada por hash. Validación manual confirmada por la usuaria en el checkpoint 14: 7 pruebas, 63/63 comprobaciones (detección inmediata 5/5, espera sin red 5/5, recuperación 7/7, cambios rápidos 7/7, Opera GX 10/10, Edge 10/10, desconexión real de Wi-Fi 9/9, independencia entre sesiones 10/10). `navigator.onLine === true` no garantiza Internet (lo cubre el latido); la independencia entre sesiones no demuestra el aislamiento de datos entre negocios; la ausencia de solicitudes HTTP sin red se comprobó con Fetch/XHR en DevTools; las resincronizaciones concurrentes están respaldadas solo por pruebas automatizadas; Safari y móviles quedan para la etapa de compatibilidad. Se conservan todos los riesgos anteriores.
+
+- Incidencia de traducción automática del navegador: causa probable, el traductor sustituye los nodos de texto por `<font>` y React falla (`NotFoundError`) al insertar o quitar el `✓` junto al texto suelto de la etiqueta (issue 11538 de React). Corrección preventiva: `lang="es"`, `translate="no"`, meta `google` `notranslate`, título `CarniFlow` y etiqueta en `<span>` estable (criterio 3.5). Verificación: 1029 de 1029 pruebas en 43 archivos (2 nuevas: resistencia del filtro y `index.html`), lint sin errores ni avisos, build sin errores y mutación detectada (volver al texto suelto), con restauración verificada por hash. Validación manual confirmada por la usuaria en el checkpoint 14: Chrome normal 9/9, Microsoft Edge 9/9 y Opera GX 9/9 (3/3 pruebas, 27/27 comprobaciones); filtros con ratón y teclado, indicador de selección conservado, sin pantallas en blanco ni errores de consola. No se reprodujo la incidencia original de Chrome en las condiciones probadas. No protege contra cualquier modificación externa del DOM; en Opera GX no se confirmó un traductor integrado (solo se comprobó que los filtros funcionaron sin errores).
+
+- Revisión manual de estilos (checkpoint 14, bloque C), confirmada por la usuaria: 7/7 secciones y 16/16 comprobaciones, sin incidencias nuevas (C1 paleta y coherencia 3/3, C2 lista y estados 3/3, C3 filtros y búsqueda 2/2, C4 foco visible con teclado 2/2, C5 avisos y mensajes 3/3, C6 formularios y errores 2/2, C7 legibilidad al 200 % de zoom 1/1). Limitaciones: revisión visual sin medir valores hexadecimales ni contraste; C1 respaldado con capturas (la de inicio de sesión, de Opera GX); no es una auditoría completa de accesibilidad ni una certificación WCAG; NVDA, Safari y el aislamiento real entre negocios siguen pendientes. Total manual del checkpoint 14 tras este bloque: 120/120 (el bloque D se validó después). Se conservan todas las limitaciones y riesgos anteriores.
+
+- Desbordamiento horizontal en móvil (bloque D): corregido con `relative` en el contenedor de PedidosTable (259 px de desbordamiento en Preparados a 390 px); validación manual completada (bloque D 19/19; regresión 27/27); el pie del formulario a 320 px no se cortó, por lo que no se necesita `flex-wrap`.
+- Cierre del checkpoint 14: validado manualmente por la usuaria, 139/139 comprobaciones distintas (A 7 + B 7 + conectividad 63 + traducción 27 + C 16 + D 19), más la regresión del bloque D (27/27) aparte, sin sumar. Automatizadas: 1031/1031 pruebas en 43 archivos, lint sin errores ni avisos, build sin errores. Limitaciones: pruebas responsivas por emulación en Chrome, no en dispositivos físicos; en la regresión D6 no se confirmaron individualmente los avisos remotos y de confirmación; posible inestabilidad de `PedidosPage.zona.test.jsx` (un fallo aislado `norte (sin pedidos)` frente a `Norte (sin pedidos)`, no reproducido); `max-w-xs` no limita el ancho de la columna Productos; no se declara conformidad WCAG completa; NVDA, Safari y el aislamiento real entre negocios siguen pendientes (el aislamiento es obligatorio antes del despliegue). Se conservan las opcionales aplazadas y abiertas (4.4, 6.7, 6.9, 6.10, 8.4, 8.5, 10.4 y 10.5) y todos los riesgos técnicos.
 
 ## Task Dependency Graph
 

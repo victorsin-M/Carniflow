@@ -14,11 +14,16 @@ import {
 } from '../../utils/filtrosPedido.js'
 import {
   MENSAJES_LISTA,
+  PAUSA_ANUNCIO_REMOTOS_MS,
   PAUSA_ANUNCIO_RESULTADOS_MS,
+  PAUSA_AVISO_REMOTO_MS,
+  PAUSA_LIMPIAR_ANUNCIO_MS,
   formatearFolio,
+  textoAnuncioPedidosRemotos,
   textoAnuncioResultados,
 } from '../../utils/formatoPedido.js'
 import BusquedaPedidos from './BusquedaPedidos.jsx'
+import EstadoConexion from './EstadoConexion.jsx'
 import FiltroEstado from './FiltroEstado.jsx'
 import FiltroZona from './FiltroZona.jsx'
 import PedidosTable from './PedidosTable.jsx'
@@ -33,10 +38,48 @@ const CLASE_BOTON_PRIMARIO =
   'rounded-md bg-carni-rojo px-4 py-2 text-sm font-semibold text-white hover:bg-carni-rojo-oscuro ' +
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-carni-carbon'
 
+/** Campos editables de un pedido, para saber si otro empleado cambió sus datos. */
+function datosDistintos(a, b) {
+  const datos = (p) => [
+    p.cliente?.nombre,
+    p.cliente?.telefono,
+    p.tipoEntrega,
+    p.entrega?.direccion,
+    p.entrega?.zona,
+    p.productos,
+    p.importe,
+    p.formaPago,
+    p.observaciones,
+  ]
+  return JSON.stringify(datos(a)) !== JSON.stringify(datos(b))
+}
+
 /**
- * Página de pedidos (tarea 12.1, parcial): lista, creación, edición, marcar preparado,
- * filtros por estado y por zona y búsqueda por nombre o folio.
- * Pendiente: aviso de Realtime.
+ * Aviso de un pedido que cambió por otro empleado y ya no se ve donde estaba (o cuya
+ * confirmación se cerró). Devuelve '' si el pedido sigue visible y pendiente: entonces
+ * no hay nada que avisar.
+ */
+function textoCambioRemoto(pedido, visible, confirmando) {
+  const sujeto = pedido ? `Pedido ${formatearFolio(pedido.folio)}` : 'Este pedido'
+  const preparado = pedido?.estado === 'preparado'
+  if (pedido && !preparado && visible) return ''
+
+  let texto
+  if (!pedido) texto = `${sujeto} ya no está disponible.`
+  else if (preparado) {
+    texto = `${sujeto} fue marcado como preparado por otro empleado.`
+    if (!visible) texto += ' Ya no aparece con los filtros actuales.'
+  } else {
+    texto = `${sujeto} cambió y ya no coincide con los filtros actuales, por eso no aparece.`
+  }
+  return confirmando ? `${texto} Se cerró la confirmación.` : texto
+}
+
+/**
+ * Página de pedidos (tarea 12.1): lista, creación, edición, marcar preparado, filtros
+ * por estado y por zona, búsqueda por nombre o folio y sincronización en tiempo real
+ * (estado de la conexión, anuncio de pedidos nuevos de otros empleados, y foco,
+ * confirmaciones y formularios abiertos ante cambios remotos).
  *
  * El contenido se vuelve a montar si cambia el usuario de la sesión: así nunca
  * queda abierto un formulario (ni una confirmación) de la cuenta anterior.
@@ -70,6 +113,13 @@ function ContenidoPedidos() {
     crearPedido,
     editarPedido,
     marcarPreparado,
+    desconectado,
+    vistaActualizada,
+    errorResincronizacion,
+    pedidosRemotosNuevos,
+    anunciosOmitidos,
+    descartarAnunciosHasta,
+    reintentarResincronizacion,
   } = usePedidos()
 
   const [cerrando, setCerrando] = useState(false)
@@ -85,6 +135,10 @@ function ContenidoPedidos() {
   const [errorMarcado, setErrorMarcado] = useState(null)
   // Anuncio del número de resultados para lectores de pantalla (región aria-live).
   const [anuncio, setAnuncio] = useState('')
+  // Anuncio de pedidos nuevos de otros empleados (región aria-live propia, aparte de la
+  // de resultados) y aviso visible de un pedido que cambió por otro empleado.
+  const [anuncioRemoto, setAnuncioRemoto] = useState('')
+  const [avisoRemoto, setAvisoRemoto] = useState(null)
 
   const mainRef = useRef(null)
   const tituloRef = useRef(null)
@@ -154,6 +208,7 @@ function ContenidoPedidos() {
   function limpiarMensajes() {
     setConfirmacion(null)
     setErrorMarcado(null)
+    setAvisoRemoto(null)
   }
 
   function abrirNuevo() {
@@ -207,6 +262,18 @@ function ContenidoPedidos() {
     }
 
     const resultado = await crearPedido(datos)
+    // La sesión cambió mientras se guardaba: el pedido pudo guardarse, pero no es una
+    // creación de la sesión actual. Se ignora en silencio (sin "registrado", sin foco, sin
+    // avisos de pedido oculto) y no se presenta como fallo. Normalmente este componente ya
+    // no existe (se vuelve a montar al cambiar de sesión); si siguiera montado, se cierra el
+    // panel de la sesión anterior para no invitar a guardar de nuevo el mismo pedido.
+    if (resultado.sesionCambiada) {
+      if (montado.current) {
+        setPanelAbierto(false)
+        setPedidoEnEdicion(null)
+      }
+      return resultado
+    }
     if (resultado.ok) {
       cerrarPanel()
       const folio = formatearFolio(resultado.pedido.folio)
@@ -346,6 +413,151 @@ function ContenidoPedidos() {
   const [listaCargada, setListaCargada] = useState(false)
   if (listaDisponible && !listaCargada) setListaCargada(true)
 
+  // ---------------------------------------------------------------------------
+  // Cambios remotos (Realtime)
+  // ---------------------------------------------------------------------------
+
+  // Confirmación "Marcar preparado" de una fila que cambió por otro empleado (pasó a
+  // preparado o dejó de verse en la lista filtrada): se cierra con un aviso. No se
+  // toca si el pedido se está marcando desde aquí (el hook aplaza sus eventos). Se
+  // ajusta durante el render, como listaCargada; el foco lo repone el efecto de abajo.
+  if (confirmandoId && listaDisponible && !marcandoIds.has(confirmandoId)) {
+    const pedidoConfirmando = pedidos.find((p) => p.id === confirmandoId)
+    const visible = pedidosFiltrados.some((p) => p.id === confirmandoId)
+    if (!pedidoConfirmando || pedidoConfirmando.estado !== 'pendiente' || !visible) {
+      setConfirmandoId(null)
+      setAvisoRemoto(textoCambioRemoto(pedidoConfirmando, visible, true))
+    }
+  }
+
+  // Foco en una fila: se recuerda la fila enfocada y el orden de las filas visibles. Si
+  // un evento remoto retira el elemento enfocado (el pedido sale de la lista filtrada o
+  // pierde sus botones al pasar a preparado), el foco no debe caer en body.
+  const focoFila = useRef(null)
+  useEffect(() => {
+    function alEnfocar(evento) {
+      const elemento = evento.target
+      const fila = elemento?.closest?.('tr[data-pedido-id]')
+      if (!fila || !mainRef.current?.contains(fila)) {
+        focoFila.current = null
+        return
+      }
+      focoFila.current = {
+        elemento,
+        id: fila.dataset.pedidoId,
+        enConfirmacion: Boolean(elemento.closest('[data-confirmacion-id]')),
+        orden: [...mainRef.current.querySelectorAll('tr[data-pedido-id]')].map(
+          (f) => f.dataset.pedidoId,
+        ),
+      }
+    }
+    // Si el empleado quita el foco a propósito (clic fuera), el elemento sigue en el DOM:
+    // se olvida. Si el elemento se retira, queda desconectado y se conserva para repararlo.
+    function alDesenfocar(evento) {
+      const elemento = evento.target
+      queueMicrotask(() => {
+        if (focoFila.current?.elemento === elemento && elemento.isConnected) focoFila.current = null
+      })
+    }
+    document.addEventListener('focusin', alEnfocar)
+    document.addEventListener('focusout', alDesenfocar)
+    return () => {
+      document.removeEventListener('focusin', alEnfocar)
+      document.removeEventListener('focusout', alDesenfocar)
+    }
+  }, [])
+
+  // Se declara después del efecto de restauración del foco: si hay un destino pendiente
+  // (creación, edición, marcado local), ese mecanismo actúa primero y este no interviene.
+  useEffect(() => {
+    const previo = focoFila.current
+    if (!previo || previo.elemento.isConnected) return
+    // Con el panel abierto, durante una recarga o con un destino pendiente se espera.
+    if (panelAbierto || cargando || focoPendiente.current) return
+
+    focoFila.current = null
+    const activo = document.activeElement
+    if (activo && activo !== document.body) return
+
+    // Mismo pedido si su fila sigue en la lista; si no, la siguiente fila visible, la
+    // anterior y, como último recurso, el título.
+    const filas = [...(mainRef.current?.querySelectorAll('tr[data-pedido-id]') ?? [])]
+    const presentes = new Set(filas.map((f) => f.dataset.pedidoId))
+    const posicion = previo.orden.indexOf(previo.id)
+    const candidatos = [
+      previo.id,
+      ...previo.orden.slice(posicion + 1),
+      ...previo.orden.slice(0, Math.max(posicion, 0)).reverse(),
+    ]
+    const idDestino = candidatos.find((id) => presentes.has(id))
+    const destino = filas.find((f) => f.dataset.pedidoId === idDestino) ?? tituloRef.current
+    destino?.focus()
+
+    const cambiado = pedidos.find((p) => p.id === previo.id)
+    const visible = presentes.has(previo.id)
+    const texto = textoCambioRemoto(cambiado, visible, previo.enConfirmacion)
+    // El retiro del elemento enfocado solo se observa en el DOM, después del render.
+    if (texto) setAvisoRemoto(texto)
+  }, [panelAbierto, cargando, pedidos])
+
+  // El aviso de cambio remoto se retira solo; una acción local también lo retira.
+  useEffect(() => {
+    if (!avisoRemoto) return undefined
+    const temporizador = setTimeout(() => setAvisoRemoto(null), PAUSA_AVISO_REMOTO_MS)
+    return () => clearTimeout(temporizador)
+  }, [avisoRemoto])
+
+  // Pedidos nuevos de otros empleados: un solo anuncio por tanda (una pausa corta agrupa
+  // los que llegan casi a la vez) y luego se descartan de la cola del hook hasta la
+  // secuencia mayor anunciada. El hook ya excluye los pedidos propios, la carga inicial
+  // y los repetidos; aquí no se vuelve a anunciar nada que ya se haya descartado.
+  const colaRemota = useRef({ lista: pedidosRemotosNuevos, omitidos: anunciosOmitidos })
+  useEffect(() => {
+    colaRemota.current = { lista: pedidosRemotosNuevos, omitidos: anunciosOmitidos }
+  })
+  useEffect(() => {
+    if (pedidosRemotosNuevos.length === 0) return undefined
+    const temporizador = setTimeout(() => {
+      const { lista, omitidos } = colaRemota.current
+      if (lista.length === 0) return
+      setAnuncioRemoto(textoAnuncioPedidosRemotos(lista.map((a) => a.pedido), omitidos))
+      descartarAnunciosHasta(lista[lista.length - 1].secuencia)
+    }, PAUSA_ANUNCIO_REMOTOS_MS)
+    return () => clearTimeout(temporizador)
+  }, [pedidosRemotosNuevos, descartarAnunciosHasta])
+
+  // La región vuelve a quedar vacía tras un tiempo, para que un texto idéntico en una
+  // tanda posterior (p. ej. "4 pedidos nuevos.") se anuncie otra vez.
+  useEffect(() => {
+    if (!anuncioRemoto) return undefined
+    const temporizador = setTimeout(() => setAnuncioRemoto(''), PAUSA_LIMPIAR_ANUNCIO_MS)
+    return () => clearTimeout(temporizador)
+  }, [anuncioRemoto])
+
+  // Panel de edición abierto: si otro empleado lo marcó como preparado, no se puede
+  // guardar (lo escrito se conserva hasta cerrar); si solo cambiaron sus datos, se avisa
+  // sin tocar lo escrito. Se deriva de la lista en cada render: no hay estado que se
+  // pueda quedar desactualizado.
+  const vigenteEnEdicion =
+    panelAbierto && pedidoEnEdicion ? pedidos.find((p) => p.id === pedidoEnEdicion.id) : null
+  const edicionBloqueada = Boolean(vigenteEnEdicion && vigenteEnEdicion.estado !== 'pendiente')
+  let avisoEdicion = null
+  if (edicionBloqueada) {
+    avisoEdicion =
+      'Este pedido fue marcado como preparado por otro empleado. Ya no se puede guardar; ' +
+      'lo que escribiste se conserva hasta que cierres este panel.'
+  } else if (vigenteEnEdicion && datosDistintos(pedidoEnEdicion, vigenteEnEdicion)) {
+    avisoEdicion =
+      'Otro empleado modificó este pedido mientras lo editabas. Lo que escribiste no se ha ' +
+      'cambiado; si guardas, se reemplazarán sus cambios.'
+  }
+
+  function reintentarSincronizacion() {
+    // El botón desaparece al empezar a actualizar: el foco pasa al título para no caer en body.
+    tituloRef.current?.focus()
+    reintentarResincronizacion()
+  }
+
   // Búsqueda y filtro: no se muestran sin sesión, en la primera carga, con error de
   // carga ni sin carnicería. En las recargas posteriores siguen visibles, para no
   // quitarle el foco al empleado mientras escribe.
@@ -467,6 +679,13 @@ function ContenidoPedidos() {
           )}
         </div>
 
+        <EstadoConexion
+          desconectado={desconectado}
+          vistaActualizada={vistaActualizada}
+          errorResincronizacion={errorResincronizacion}
+          onReintentar={reintentarSincronizacion}
+        />
+
         {mostrarControles && (
           <>
             <BusquedaPedidos valor={textoBusqueda} onCambiar={cambiarBusqueda} />
@@ -485,6 +704,41 @@ function ContenidoPedidos() {
         <p aria-live="polite" aria-atomic="true" data-anuncio-resultados className="sr-only">
           {anuncio}
         </p>
+
+        {/* Pedidos nuevos de otros empleados: región propia (no se mezcla con la de
+            resultados ni con los mensajes de confirmación), siempre montada y sin role. */}
+        <p
+          aria-live="polite"
+          aria-atomic="true"
+          data-anuncio-pedidos-remotos
+          className="sr-only"
+        >
+          {anuncioRemoto}
+        </p>
+
+        {/* Versión visible del mismo anuncio (mismo texto, misma agrupación y misma duración).
+            Oculta a las tecnologías de apoyo: las anuncia la región anterior. Sin role,
+            sin aria-live, sin foco ni controles. Se muestra mientras haya texto, aunque la
+            lista no esté visible; el hook solo genera anuncios tras la primera sincronización. */}
+        {anuncioRemoto && (
+          <p
+            aria-hidden="true"
+            data-aviso-pedidos-remotos
+            className="mb-4 break-words rounded-md border border-carni-carbon/30 bg-white px-3 py-2 text-sm font-medium text-carni-carbon"
+          >
+            {anuncioRemoto}
+          </p>
+        )}
+
+        {avisoRemoto && (
+          <p
+            role="status"
+            data-aviso-remoto
+            className="mb-4 rounded-md border border-carni-carbon/30 bg-white px-3 py-2 text-sm font-medium text-carni-carbon"
+          >
+            {avisoRemoto}
+          </p>
+        )}
 
         {errorCierre && (
           <p role="alert" className="mb-4 text-sm font-medium text-carni-rojo">
@@ -521,6 +775,8 @@ function ContenidoPedidos() {
           pedido={pedidoEnEdicion}
           onGuardar={guardarPedido}
           onCancelar={cerrarPanel}
+          avisoRemoto={avisoEdicion}
+          edicionBloqueada={edicionBloqueada}
         />
       )}
     </div>

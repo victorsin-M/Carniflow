@@ -91,15 +91,34 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     cierreSolicitado.current = true
     setAvisoSesion(null)
+    // Alcance local: solo cierra la sesión de este navegador, no las del mismo
+    // empleado en otros dispositivos. El SDK elimina primero la sesión local y
+    // después intenta revocar el token en el servidor (best-effort).
+    let fallo
     try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      fallo = Boolean(error)
+    } catch {
+      fallo = true
+    }
+    if (!fallo) {
       aplicarSesion(null)
       return { ok: true }
-    } catch {
-      cierreSolicitado.current = false
-      return { ok: false, error: MENSAJE_ERROR_CIERRE }
     }
+    // Si falló la revocación pero la sesión local ya no existe, el cierre sí
+    // ocurrió: se trata como correcto. Solo es fallo si la sesión sigue
+    // presente o no se puede confirmar.
+    try {
+      const { data, error } = await supabase.auth.getSession()
+      if (!error && !data?.session) {
+        aplicarSesion(null)
+        return { ok: true }
+      }
+    } catch {
+      // No se pudo confirmar: se informa el fallo.
+    }
+    cierreSolicitado.current = false
+    return { ok: false, error: MENSAJE_ERROR_CIERRE }
   }, [aplicarSesion])
 
   const valor = useMemo(

@@ -22,7 +22,10 @@ const CLASE_NO_SELECCIONADA = 'border-carni-carbon/40 bg-white text-carni-carbon
  * Tab, las flechas cambian de opción y Espacio selecciona, sin código propio.
  * Cada input está oculto visualmente (sr-only) pero sigue siendo el control real.
  * La opción seleccionada se distingue por color y además por una marca ✓, para no
- * depender solo del color.
+ * depender solo del color. La etiqueta va en un <span> propio, no como texto suelto junto
+ * al ✓ condicional, para que React no dependa de un nodo de texto que el traductor del
+ * navegador pueda haber sustituido (React issue 11538). No protege contra otras
+ * modificaciones externas del DOM.
  *
  * @param {{ valor: string, onCambiar: (valor: string) => void }} props
  */
@@ -52,7 +55,7 @@ export default function FiltroEstado({ valor, onCambiar }) {
               className="sr-only"
             />
             {seleccionada && <span aria-hidden="true">✓</span>}
-            {opcion.etiqueta}
+            <span>{opcion.etiqueta}</span>
           </label>
         )
       })}

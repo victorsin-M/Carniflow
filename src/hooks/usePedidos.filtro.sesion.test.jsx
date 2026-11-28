@@ -15,6 +15,7 @@ const simulado = vi.hoisted(() => ({
 
 vi.mock('./useAuth.js', () => ({ useAuth: () => simulado.auth }))
 vi.mock('../services/pedidosService.js', () => ({
+  suscribirPedidos: vi.fn(() => () => Promise.resolve()),
   obtenerNegocioDelEmpleado: simulado.obtenerNegocioDelEmpleado,
   getPedidos: simulado.getPedidos,
   createPedido: simulado.createPedido,

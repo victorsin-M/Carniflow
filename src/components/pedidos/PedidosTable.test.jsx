@@ -107,3 +107,19 @@ describe('PedidosTable (solo lectura)', () => {
     expect(screen.getByRole('status')).toHaveTextContent(MENSAJES_LISTA.sinCoincidencias)
   })
 })
+
+describe('PedidosTable (desbordamiento horizontal en móvil)', () => {
+  // jsdom no mide geometría: la prueba es estructural.
+  it('el contenedor con desplazamiento es posicionado (relative) y overflow-x-auto', () => {
+    render(<PedidosTable pedidos={[pedido()]} />)
+    const contenedor = screen.getByRole('table').parentElement
+    expect(contenedor).toHaveClass('relative')
+    expect(contenedor).toHaveClass('overflow-x-auto')
+  })
+
+  it('un pedido preparado con acciones activas conserva "Sin acciones disponibles" (sr-only) dentro de la tabla', () => {
+    render(<PedidosTable pedidos={[pedido({ estado: 'preparado' })]} onEditar={() => {}} />)
+    const texto = within(screen.getByRole('table')).getByText('Sin acciones disponibles')
+    expect(texto).toHaveClass('sr-only')
+  })
+})

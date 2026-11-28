@@ -47,8 +47,18 @@ const CLASE_BOTON =
  * @param {(datos: object) => Promise<{ ok: boolean, error?: string }>} props.onGuardar
  * @param {() => void} props.onCancelar  cierra sin guardar; en edición también se usa
  *   cuando el empleado guarda sin haber cambiado nada (no se llama al servidor)
+ * @param {string | null} [props.avisoRemoto]  aviso de un cambio hecho por otro empleado
+ *   mientras se edita (solo informativo: no toca lo escrito)
+ * @param {boolean} [props.edicionBloqueada]  el pedido ya no es editable (otro empleado lo
+ *   marcó como preparado): no se puede guardar, pero lo escrito se conserva hasta cerrar
  */
-export default function PedidoFormPanel({ pedido = null, onGuardar, onCancelar }) {
+export default function PedidoFormPanel({
+  pedido = null,
+  onGuardar,
+  onCancelar,
+  avisoRemoto = null,
+  edicionBloqueada = false,
+}) {
   const modoEdicion = Boolean(pedido)
   const [campos, setCampos] = useState(() =>
     modoEdicion ? camposDesdePedido(pedido) : CAMPOS_INICIALES,
@@ -98,7 +108,7 @@ export default function PedidoFormPanel({ pedido = null, onGuardar, onCancelar }
 
   async function enviar(evento) {
     evento.preventDefault()
-    if (enviando.current) return
+    if (enviando.current || edicionBloqueada) return
 
     const encontrados = validarPedido(campos)
     setIntentoGuardar(true)
@@ -187,6 +197,21 @@ export default function PedidoFormPanel({ pedido = null, onGuardar, onCancelar }
           </header>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
+            {/* alert solo cuando impide guardar y no hay ya un error de guardado (que es la
+                alerta); si solo informa, status (polite). */}
+            {avisoRemoto && (
+              <p
+                role={edicionBloqueada && !errorGuardado ? 'alert' : 'status'}
+                data-aviso-remoto-edicion
+                className={`rounded-md border px-3 py-2 text-sm font-medium ${
+                  edicionBloqueada
+                    ? 'border-carni-rojo/40 bg-carni-rojo/5 text-carni-rojo'
+                    : 'border-carni-carbon/30 bg-carni-crema text-carni-carbon'
+                }`}
+              >
+                {avisoRemoto}
+              </p>
+            )}
             {errorGuardado && (
               <p
                 role="alert"
@@ -240,7 +265,8 @@ export default function PedidoFormPanel({ pedido = null, onGuardar, onCancelar }
             <button
               type="submit"
               disabled={guardando || (intentoGuardar && hayErrores)}
-              className={`${CLASE_BOTON} bg-carni-rojo text-white hover:bg-carni-rojo-oscuro`}
+              aria-disabled={edicionBloqueada || undefined}
+              className={`${CLASE_BOTON} bg-carni-rojo text-white hover:bg-carni-rojo-oscuro aria-disabled:cursor-not-allowed aria-disabled:opacity-60`}
             >
               {guardando ? 'Guardando…' : modoEdicion ? 'Guardar cambios' : 'Guardar pedido'}
             </button>

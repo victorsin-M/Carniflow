@@ -34,7 +34,8 @@ export default function PedidosTable({
   const columnas = onEditar || marcado ? [...COLUMNAS, 'Acciones'] : COLUMNAS
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-carni-carbon/15 bg-white">
+    // `relative` mantiene los elementos `sr-only` (absolutos) dentro del recuadro con desplazamiento.
+    <div className="relative overflow-x-auto rounded-lg border border-carni-carbon/15 bg-white">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">
           Pedidos de la carnicería, del más reciente al más antiguo
