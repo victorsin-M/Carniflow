@@ -1,7 +1,7 @@
 import { AuthProvider } from './contexts/AuthContext.jsx'
 import { useAuth } from './hooks/useAuth.js'
 import LoginPage from './components/auth/LoginPage.jsx'
-import PedidosPage from './components/pedidos/PedidosPage.jsx'
+import ContenidoAutenticado from './components/layout/ContenidoAutenticado.jsx'
 
 function PantallaCarga() {
   return (
@@ -24,7 +24,7 @@ function ContenidoProtegido() {
   if (cargandoSesion) return <PantallaCarga />
   if (!sesionActiva) return <LoginPage />
   // PedidosPage obtiene la carnicería vía RLS antes de mostrar cualquier dato.
-  return <PedidosPage />
+  return <ContenidoAutenticado />
 }
 
 export default function App() {

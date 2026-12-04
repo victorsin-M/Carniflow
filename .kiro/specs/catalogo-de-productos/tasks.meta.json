@@ -1,0 +1,450 @@
+{
+  "pbtResults": {
+    "2.2 Escribir la prueba de propiedad de validación de precio": {
+      "status": "passed",
+      "lastRunTimestamp": 1795839409930
+    },
+    "2.3 Escribir la prueba de propiedad de ida y vuelta del precio": {
+      "status": "passed",
+      "lastRunTimestamp": 1795839497241
+    },
+    "2.5 Escribir la prueba de propiedad de normalización JS = SQL": {
+      "status": "passed",
+      "lastRunTimestamp": 1795839945003
+    },
+    "2.11 Escribir la prueba de propiedad de la cadena del historial de precios": {
+      "status": "passed",
+      "lastRunTimestamp": 1795840409567
+    }
+  },
+  "executionHistory": {
+    "1.1 Crear los diagnósticos previos de solo lectura": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795837833597
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838157766
+      }
+    ],
+    "1.2 Crear `supabase/migrations/006_catalogo.sql`, parte de esquema y seguridad": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838158006
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838444159
+      }
+    ],
+    "1.3 Completar `006_catalogo.sql` con funciones, trigger y bloque de verificación": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838444426
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838728110
+      }
+    ],
+    "1.4 Crear `supabase/migrations/007_endurecer_negocio_del_empleado.sql`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838728899
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838866928
+      }
+    ],
+    "1.5 Crear el script de verificación SQL posterior a la migración": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795838867638
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839157004
+      }
+    ],
+    "1.6 Documentar el procedimiento para asignar el primer Administrador": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839157532
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839231783
+      }
+    ],
+    "1. Base de datos, migraciones, roles, RLS y seguridad": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839231945
+      }
+    ],
+    "2.1 Implementar `src/utils/precio.js`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839232610
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839353240
+      }
+    ],
+    "2.2 Escribir la prueba de propiedad de validación de precio": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839353854
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839422491
+      }
+    ],
+    "2.3 Escribir la prueba de propiedad de ida y vuelta del precio": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839422834
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839546203
+      }
+    ],
+    "2.4 Implementar `src/utils/filtrosCatalogo.js`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839546934
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839708269
+      }
+    ],
+    "2.5 Escribir la prueba de propiedad de normalización JS = SQL": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795839708757
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840102423
+      }
+    ],
+    "2.8 Implementar el modelo puro `src/utils/catalogoModelo.js`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840103121
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840315962
+      }
+    ],
+    "2.11 Escribir la prueba de propiedad de la cadena del historial de precios": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840316240
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840433517
+      }
+    ],
+    "2.12 Implementar `src/services/catalogoService.js`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840434398
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840717761
+      }
+    ],
+    "2.13 Implementar `src/hooks/useRol.js` y `src/hooks/useCatalogo.js`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795840718330
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841008531
+      }
+    ],
+    "2. Servicios, lógica de negocio y pruebas automatizadas": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841008752
+      }
+    ],
+    "3.1 Crear los componentes de búsqueda y filtros en `src/components/catalogo/`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841008975
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841300105
+      }
+    ],
+    "3.2 Crear `ProductoFormPanel`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841300569
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841532581
+      }
+    ],
+    "3.3 Crear `PrecioFormPanel` y `HistorialPanel`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841533244
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841825562
+      }
+    ],
+    "3.4 Crear `GestorCategorias`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795841826289
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795842015371
+      }
+    ],
+    "3.5 Crear `CatalogoPage`, `ProductosTable` y `ProductoRow` y conectar los paneles": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795842016178
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795842631536
+      }
+    ],
+    "3.6 Crear la navegación y conectarla en `App.jsx`": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795842632382
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795843055586
+      }
+    ],
+    "3.7 Revisar accesibilidad y completar las pruebas de la interfaz": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795843055955
+      },
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795843520400
+      }
+    ],
+    "3. Interfaz, navegación y accesibilidad": [
+      {
+        "executionId": "34d80f06-c932-4b4d-927b-15d7cdaac3dd",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795843520520
+      }
+    ],
+    "4.1 Ejecutar la suite completa, lint y build": [
+      {
+        "executionId": "fb4dca50-6607-4c85-91a5-97ebfdc0d691",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795843792646
+      },
+      {
+        "executionId": "bf3a8aaf-d81c-412a-b903-bec4d9add33d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795994249728
+      },
+      {
+        "executionId": "de0fc5a6-7a95-4799-9d8a-d7c18707678a",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796046405191
+      }
+    ],
+    "4.2 Aplicar las migraciones 006 y 007 en Supabase (solo con autorización expresa)": [
+      {
+        "executionId": "bf3a8aaf-d81c-412a-b903-bec4d9add33d",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1795994249855
+      },
+      {
+        "executionId": "2eb3af05-d860-4cec-9251-1e9ec6a6ce50",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796048356581
+      }
+    ],
+    "4.3 Asignar el primer Administrador de cada Negocio (solo con autorización expresa)": [
+      {
+        "executionId": "2eb3af05-d860-4cec-9251-1e9ec6a6ce50",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796048356915
+      },
+      {
+        "executionId": "2eb3af05-d860-4cec-9251-1e9ec6a6ce50",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796048420791
+      }
+    ],
+    "4.4 Revisar las funciones existentes y nuevas contra la Base_Datos real": [
+      {
+        "executionId": "2eb3af05-d860-4cec-9251-1e9ec6a6ce50",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796048421578
+      },
+      {
+        "executionId": "27fb048f-f261-4137-addf-0f968436b6a4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796096821602
+      },
+      {
+        "executionId": "e151037b-b57f-45aa-a921-5663587f1c25",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796181609537
+      },
+      {
+        "executionId": "e151037b-b57f-45aa-a921-5663587f1c25",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796181685322
+      }
+    ],
+    "4.5 Verificar el aislamiento real entre Negocios con usuarios de prueba": [
+      {
+        "executionId": "27fb048f-f261-4137-addf-0f968436b6a4",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796096821707
+      },
+      {
+        "executionId": "e151037b-b57f-45aa-a921-5663587f1c25",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796181609329
+      },
+      {
+        "executionId": "e151037b-b57f-45aa-a921-5663587f1c25",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796181704012
+      },
+      {
+        "executionId": "b393241e-ac3a-4dc9-8d82-4d9cb42f163f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796399936600
+      },
+      {
+        "executionId": "b393241e-ac3a-4dc9-8d82-4d9cb42f163f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796400084800
+      },
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401459225
+      },
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401568824
+      }
+    ],
+    "4.6 Probar la concurrencia del cambio de precio con dos sesiones": [
+      {
+        "executionId": "b393241e-ac3a-4dc9-8d82-4d9cb42f163f",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796399936809
+      },
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401459546
+      },
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401572596
+      }
+    ],
+    "4.9 Documentar los resultados y los riesgos": [
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401459742
+      },
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401570338
+      }
+    ],
+    "4.7 Regresión manual de Pedidos tras la migración 007": [
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401570691
+      }
+    ],
+    "4.8 Pruebas manuales de interfaz como Administrador y como Empleado": [
+      {
+        "executionId": "427dd39a-cc71-4722-a726-15aa1ecccede",
+        "chatSessionId": "sess_cabbfd02-07a8-4ba4-a568-ca9d9b843478",
+        "timestamp": 1796401572267
+      }
+    ]
+  }
+}
